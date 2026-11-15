@@ -13,7 +13,6 @@ fetch("aside.html")
         updateSellerMenu();
         setActiveMenu();
         setupSidebarCounts();
-        setupSettingModal();
         setupSidebarToggle();
         document.dispatchEvent(new Event("aside:ready"));
     })
@@ -141,53 +140,6 @@ function setupOrderCount() {
         }
     });
 
-}
-
-// 設定小視窗
-function setupSettingModal() {
-
-    const modal = document.querySelector("#setting-modal");
-    const closeButton = document.querySelector("#setting-modal-close");
-    const overlay = document.querySelector(".setting-modal__overlay");
-    const buttons = document.querySelectorAll(".setting-btn");
-    const modalTitle = document.querySelector("#setting-modal-title");
-    const modalBody = document.querySelector("#setting-modal-body");
-
-    buttons.forEach(button => {
-        button.addEventListener("click", () => {
-            const setting = button.dataset.setting;
-            if (setting === "profile") {
-                modalTitle.textContent = "個人資料";
-                modalBody.innerHTML = "<p>這裡是個人資料設定。</p>";
-            }
-            if (setting === "notification") {
-                modalTitle.textContent = "通知設定";
-                modalBody.innerHTML = "<p>這裡是通知設定。</p>";
-            }
-            if (setting === "security") {
-                modalTitle.textContent = "帳號安全";
-                modalBody.innerHTML = "<p>這裡是帳號安全設定。</p>";
-            }
-            modal.hidden = false;
-            closeButton.focus();
-        });
-    });
-    function closeModal() {
-        modal.hidden = true;
-        modal.querySelector(".setting-modal__content").classList.remove("setting-modal__content--wide");
-    }
-
-    closeButton.addEventListener("click", () => {
-        closeModal();
-    });
-    overlay.addEventListener("click", () => {
-        closeModal();
-    });
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape" && !modal.hidden) {
-            closeModal();
-        }
-    });
 }
 
 // Topbar 按鈕控制側邊欄；桌機收合、手機抽屜式開啟

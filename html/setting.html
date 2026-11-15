@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>個人資料設定</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app">
+        <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="開啟或關閉選單">
+        <div id="aside-container"></div>
+        <label for="nav-toggle" class="overlay" aria-hidden="true"></label>
+        <div class="main">
+            <header class="topbar">
+                <button type="button" id="sidebar-toggle" class="icon-btn menu-btn" aria-label="收合側邊欄" aria-expanded="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 7h16M4 12h16M4 17h16"/>
+                    </svg>
+                </button>
+                <a class="topbar__brand" href="index.html">LOGO</a>
+                <form class="search" role="search" action="#">
+                    <input type="search" name="q" placeholder="搜尋商品" aria-label="搜尋商品">
+                </form>
+                <div class="topbar__actions">
+                    <div class="topbar__user" id="auth-user" hidden>
+                        <span class="avatar" aria-hidden="true">👤</span>
+                        <span class="user-name" id="user-name"></span>
+                    </div>
+                    <a class="topbar__auth" id="settings-auth-link" href="index.html">登入／註冊</a>
+                    <button class="topbar__auth topbar__auth--button" id="logout-button" type="button" hidden>登出</button>
+                </div>
+            </header>
+
+            <main class="content">
+                <div class="page-head">
+                    <h1 class="page-title">個人資料設定</h1>
+                </div>
+                <section id="settings-login-required" class="profile-settings-login" hidden>
+                    <p id="settings-login-message">請先登入後再設定個人資料。</p>
+                    <a class="btn" href="index.html">前往首頁登入</a>
+                </section>
+                <form id="profile-settings-form" class="profile-settings" hidden>
+                    <section class="profile-settings__section" aria-labelledby="profile-name-title">
+                        <h2 id="profile-name-title">使用者名稱</h2>
+                        <label class="auth-field">
+                            顯示名稱
+                            <input name="name" type="text" minlength="2" maxlength="30" autocomplete="nickname" required>
+                        </label>
+                        <p class="profile-settings__hint">限 2 到 30 個中英文、數字、底線、句點或連字號；儲存後會同步更新帳號顯示名稱。</p>
+                    </section>
+
+                    <section class="profile-settings__section" aria-labelledby="recipient-defaults-title">
+                        <h2 id="recipient-defaults-title">預設收件資訊</h2>
+                        <p class="profile-settings__hint">下單時會自動帶入收件人姓名、電話與配送方式；資料只儲存在這個瀏覽器。</p>
+                        <label class="auth-field">
+                            收件人姓名
+                            <input name="recipientName" type="text" autocomplete="shipping name" maxlength="60" required>
+                        </label>
+                        <label class="auth-field">
+                            聯絡電話
+                            <input name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9]{8,15}" maxlength="15" placeholder="請輸入 8 至 15 位數字" required>
+                        </label>
+                        <label class="auth-field">
+                            配送方式
+                            <select name="pickupMethod" required>
+                                <option value="711">7-ELEVEN 店到店</option>
+                                <option value="shopee">蝦皮店到店</option>
+                                <option value="home">宅配到府</option>
+                            </select>
+                        </label>
+                    </section>
+                    <p id="profile-settings-status" class="profile-settings__status" role="status" aria-live="polite" hidden></p>
+                    <div class="profile-settings__actions">
+                        <button class="btn" type="submit">儲存設定</button>
+                    </div>
+                </form>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/aside.js"></script>
+    <script src="js/auth.js"></script>
+    <script type="module" src="js/setting.js"></script>
+</body>
+
+</html>

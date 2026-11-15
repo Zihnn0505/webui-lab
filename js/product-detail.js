@@ -1,5 +1,6 @@
 import { getGroupBuyProgress, updateGroupBuyProgressBar } from "./group-buy-progress.js";
 import { createPaidOrder } from "./order-data.js";
+import { getRecipientDefaultsKey, readRecipientDefaults } from "./recipient-defaults.js";
 
 const detailDialog = document.createElement("dialog");
 detailDialog.className = "product-dialog";
@@ -350,6 +351,12 @@ function openCheckout() {
         checkoutForm.elements.namedItem("buyerName").value = currentUser?.name || "";
         checkoutForm.elements.namedItem("recipientName").value = currentUser?.name || "";
         checkoutForm.elements.namedItem("email").value = currentUser?.email || "";
+        const recipientDefaults = readRecipientDefaults(currentUser.id);
+        if (recipientDefaults) {
+            checkoutForm.elements.namedItem("recipientName").value = recipientDefaults.recipientName;
+            checkoutForm.elements.namedItem("phone").value = recipientDefaults.phone;
+            checkoutForm.elements.namedItem("pickupMethod").value = recipientDefaults.pickupMethod;
+        }
         checkoutForm.hidden = false;
         checkoutPayment.hidden = true;
         checkoutSuccess.hidden = true;

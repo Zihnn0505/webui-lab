@@ -1704,15 +1704,74 @@ ul { margin: 0; padding: 0; list-style: none; }
     cursor: pointer;
 }
 
-.setting-btn {
-    width: 100%;
-    padding: 0;
-    border: none;
-    background: none;
-    font: inherit;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
+.profile-settings {
+  display: grid;
+  gap: 20px;
+  max-width: 720px;
+}
+
+.profile-settings[hidden],
+.profile-settings-login[hidden] {
+  display: none;
+}
+
+.profile-settings__section {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-surface);
+}
+
+.profile-settings__section h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.profile-settings__section .auth-field {
+  max-width: 480px;
+}
+
+.profile-settings__section :is(input, select) {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  color: var(--c-ink);
+  background: var(--c-surface);
+  font: inherit;
+}
+
+.profile-settings__hint {
+  margin: 0;
+  color: var(--c-muted);
+  font-size: 0.875rem;
+}
+
+.profile-settings__status {
+  margin: 0;
+  color: var(--c-success-text, var(--c-ink));
+}
+
+.profile-settings__status--error {
+  color: var(--c-warn-text);
+}
+
+.profile-settings__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.profile-settings-login {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.profile-settings-login p {
+  margin: 0;
 }
 
 /* ----------

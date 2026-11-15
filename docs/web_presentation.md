@@ -49,14 +49,18 @@
 - `renderCartBadge()`：依登入使用者的本機購物車更新頁首購物車數量；未登入時隱藏數量。
 - 監聽 `auth:user-changed`、`cart:updated` 與瀏覽器 `storage` 事件，讓購物車圖示同步更新。
 
-## 側邊欄與設定視窗
+## 側邊欄與個人資料設定
 ### aside.js
-- 載入 `aside.html` 後初始化側邊欄、設定視窗與選單數量，並發出 `aside:ready` 事件。
+- 載入 `aside.html` 後初始化側邊欄與選單數量，並發出 `aside:ready` 事件。
 - `updateSellerMenu()`：依登入使用者的賣家權限顯示或隱藏賣家選單。
 - `setActiveMenu()`：依目前網址標示作用中的側邊欄連結。
 - `setupSidebarCounts()`：計算商品及訂單頁的項目數量；商品數量會合併公開團購 API 資料。
-- `setupSettingModal()`：設定個人資料、通知、帳號安全與建立團購等視窗的開啟、關閉操作。
 - `setupSidebarToggle()`：設定桌面版收合、手機版抽屜選單與遮罩點擊操作。
+
+### setting.js 與 recipient-defaults.js
+- `setting.js`：更新登入使用者的顯示名稱，並將預設收件人姓名、電話與配送方式儲存在該使用者的瀏覽器 localStorage。
+- `recipient-defaults.js`：共用預設收件資訊的 localStorage key 與讀取、格式驗證。
+- `PATCH /api/auth/profile`：驗證登入狀態與使用者名稱後更新 `data/users.json` 的 `name`。
 
 ## 賣家中心與團購管理
 ### seller.js

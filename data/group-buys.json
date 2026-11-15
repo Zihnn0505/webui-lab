@@ -32,5 +32,86 @@
     "createdAt": "2026-11-04T06:25:46.558Z",
     "paidQuantity": 1,
     "reservedQuantity": 0
+  },
+  {
+    "id": "55e92e4c-2a61-4945-aec4-a0ec3a6c8f91",
+    "groupNumber": "GB-20261114-C9D9E20D",
+    "title": "MUJI 軟質聚乙烯收納盒 大",
+    "category": "生活用品",
+    "description": "",
+    "images": [
+      "api/group-buys/images/55169b22-4d32-487d-8136-72c2fad59184-6390cc18-200f-478f-947a-9a6722c2e0cb.png"
+    ],
+    "variants": [
+      {
+        "name": "Size: 大",
+        "price": 279,
+        "stock": 200
+      }
+    ],
+    "inventory": 200,
+    "minimumQuantity": 10,
+    "deadline": "2026-12-25T04:00:00.000Z",
+    "estimatedShipDate": null,
+    "limitPerBuyer": null,
+    "shippingFee": null,
+    "shippingMethod": null,
+    "sellerId": "55169b22-4d32-487d-8136-72c2fad59184",
+    "createdAt": "2026-11-14T04:42:36.989Z",
+    "paidQuantity": 0,
+    "reservedQuantity": 0
+  },
+  {
+    "id": "cb45fdbb-0463-463d-916c-780cc514bc24",
+    "groupNumber": "GB-20261114-BDC1D2BF",
+    "title": "Harmoon 香水",
+    "category": "生活用品",
+    "description": "",
+    "images": [
+      "api/group-buys/images/55169b22-4d32-487d-8136-72c2fad59184-d8ce4a57-49f0-469c-b5d5-f104575e596c.webp"
+    ],
+    "variants": [
+      {
+        "name": "純真",
+        "price": 450,
+        "stock": 50
+      },
+      {
+        "name": "蔚藍",
+        "price": 450,
+        "stock": 50
+      },
+      {
+        "name": "曠野",
+        "price": 450,
+        "stock": 50
+      },
+      {
+        "name": "自由之水",
+        "price": 450,
+        "stock": 50
+      },
+      {
+        "name": "夏日無花果",
+        "price": 450,
+        "stock": 50
+      },
+      {
+        "name": "煙燻玫瑰木",
+        "price": 450,
+        "stock": 50
+      }
+    ],
+    "inventory": 300,
+    "minimumQuantity": 10,
+    "deadline": "2026-12-25T04:00:00.000Z",
+    "estimatedShipDate": null,
+    "limitPerBuyer": null,
+    "shippingFee": null,
+    "shippingMethod": null,
+    "sellerId": "55169b22-4d32-487d-8136-72c2fad59184",
+    "createdAt": "2026-11-14T04:47:28.649Z",
+    "paidQuantity": 0,
+    "reservedQuantity": 0
   }
 ]

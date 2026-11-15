@@ -33,6 +33,7 @@ Web Programming 課程實作專案，使用 Express 提供網站與登入 API。
 - 新帳號預設為 `buyer`，賣家狀態為 `none`。角色不接受註冊表單輸入。
 - 賣家中心只開放 `config.json` 的 `sellerAccess.allowedEmails` 名單。請填入已註冊帳號的 Email；修改後重新啟動伺服器。側邊欄會隱藏未授權入口，伺服器也會拒絕未授權的賣家頁面與團購管理 API 請求。
 - 登入 Session 使用 HttpOnly、SameSite=Lax Cookie；登出會註銷 Session。
+- 側邊欄「設定」可修改顯示名稱（同步更新 `data/users.json` 的 `name`），並設定下單時帶入的收件人姓名、電話與配送方式；預設收件資訊只儲存在目前瀏覽器的 localStorage。
 - Demo 使用 Express 預設的記憶體 Session 儲存，重啟伺服器後使用者需要重新登入，但帳號仍保留在 JSON 檔。
 
 ## 建立團購
