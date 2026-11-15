@@ -1,4 +1,4 @@
-import { getGroupBuyProgress, updateGroupBuyProgressBar } from "./group-buy-progress.js";
+import { getGroupBuyProgress, updateGroupBuyProgressBar } from "./progress.js";
 
 const createGroupButton = document.querySelector("#create-group-button");
 const groupList = document.querySelector("#seller-group-list");
@@ -36,18 +36,10 @@ function showSellerOrderStatus(message, isError = false) {
     sellerOrderStatus.classList.toggle("group-form__message", isError);
 }
 
-async function readGroupBuyResponse(response) {
+async function readSellerResponse(response, resource) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
-        throw new Error(result.error || `團購請求失敗（${response.status}）。`);
-    }
-    return result;
-}
-
-async function readSellerOrderResponse(response) {
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        throw new Error(result.error || `訂單請求失敗（${response.status}）。`);
+        throw new Error(result.error || `${resource}請求失敗（${response.status}）。`);
     }
     return result;
 }
@@ -130,7 +122,7 @@ async function loadSellerOrders() {
 
     showSellerOrderStatus("");
     try {
-        const result = await readSellerOrderResponse(await fetch("api/orders/seller", { cache: "no-store" }));
+        const result = await readSellerResponse(await fetch("api/orders/seller", { cache: "no-store" }), "訂單");
         if (!Array.isArray(result.orders)) {
             throw new Error("賣家訂單回應格式不正確。");
         }
@@ -158,11 +150,11 @@ async function shipSellerOrder(order, item, button) {
     button.disabled = true;
     button.textContent = "更新中…";
     try {
-        await readSellerOrderResponse(await fetch(`api/orders/${encodeURIComponent(order.id)}/shipment`, {
+        await readSellerResponse(await fetch(`api/orders/${encodeURIComponent(order.id)}/shipment`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ groupBuyId: item.groupBuyId })
-        }));
+        }), "訂單");
         await loadSellerOrders();
         showSellerOrderStatus(`訂單 ${order.id} 已標記出貨。`);
     } catch (error) {
@@ -303,9 +295,9 @@ async function deleteGroupBuy(groupBuy) {
     }
 
     try {
-        const result = await readGroupBuyResponse(await fetch(`api/group-buys/${encodeURIComponent(groupBuy.id)}`, {
+        const result = await readSellerResponse(await fetch(`api/group-buys/${encodeURIComponent(groupBuy.id)}`, {
             method: "DELETE"
-        }));
+        }), "團購");
         sellerGroupBuys = sellerGroupBuys.filter(item => item.id !== result.groupBuy.id);
         row?.remove();
         if (groupList && !groupList.querySelector("tr[data-group-buy-id]")) {
@@ -654,7 +646,7 @@ function setupGroupForm(groupBuy = null) {
                     headers: { "Content-Type": file.type },
                     body: file
                 });
-                const result = await readGroupBuyResponse(response);
+                const result = await readSellerResponse(response, "團購");
                 uploadedImages.push(result.image.url);
             }
 
@@ -675,7 +667,7 @@ function setupGroupForm(groupBuy = null) {
                     shippingMethod: form.elements.namedItem("shippingMethod").value
                 })
             });
-            const result = await readGroupBuyResponse(response);
+            const result = await readSellerResponse(response, "團購");
             updateGroupBuyList(result.groupBuy);
             if (!groupId) {
                 await loadGroupBuys();
@@ -719,7 +711,7 @@ function openCreateGroupModal(groupBuy = null) {
 async function loadGroupBuys() {
     showGroupStatus("");
     try {
-        const result = await readGroupBuyResponse(await fetch("api/group-buys/mine", { cache: "no-store" }));
+        const result = await readSellerResponse(await fetch("api/group-buys/mine", { cache: "no-store" }), "團購");
         const groupBuys = Array.isArray(result.groupBuys) ? result.groupBuys : [];
         sellerGroupBuys = groupBuys;
         groupList?.replaceChildren(...(groupBuys.length ? groupBuys.map(renderGroupBuy) : [renderEmptyGroupRow()]));

@@ -1,5 +1,5 @@
-import { createGroupBuyCard, mapGroupBuyCategory } from "./group-buy-card.js";
-import { getGroupBuyProgress } from "./group-buy-progress.js";
+import { createGroupBuyCard, mapGroupBuyCategory } from "./group-card.js";
+import { getGroupBuyProgress } from "./progress.js";
 
 const cardsContainer = document.querySelector(".cards");
 const pagination = document.querySelector(".pagination");

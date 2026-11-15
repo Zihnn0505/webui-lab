@@ -1,4 +1,4 @@
-import { getGroupBuyProgress, updateGroupBuyProgressBar } from "./group-buy-progress.js";
+import { getGroupBuyProgress, updateGroupBuyProgressBar } from "./progress.js";
 
 const categories = new Map([
     ["食品飲料", "food"],

@@ -1,4 +1,4 @@
-import { getRecipientDefaultsKey, readRecipientDefaults } from "./recipient-defaults.js";
+import { getRecipientDefaultsKey, readRecipientDefaults } from "./recipient.js";
 
 const settingsForm = document.querySelector("#profile-settings-form");
 const loginRequired = document.querySelector("#settings-login-required");

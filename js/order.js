@@ -1,5 +1,5 @@
-import { fetchOrders, getOrders, formatOrderDate, orderStatuses } from "./order-data.js";
-import { getGroupBuyProgress } from "./group-buy-progress.js";
+import { fetchOrders, getOrders, formatOrderDate, orderStatuses } from "./orders.js";
+import { getGroupBuyProgress } from "./progress.js";
 
 const orderList = document.querySelector("#order-list");
 const endedOrderList = document.querySelector("#ended-order-list");

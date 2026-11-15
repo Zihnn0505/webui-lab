@@ -1,4 +1,4 @@
-import { createGroupBuyCard, mapGroupBuyCategory } from "./group-buy-card.js";
+import { createGroupBuyCard, mapGroupBuyCategory } from "./group-card.js";
 
 const cardList = document.querySelector("#home-hot-cards");
 const statusMessage = document.querySelector("#home-catalog-status");

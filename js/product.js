@@ -1,6 +1,6 @@
-import { getGroupBuyProgress, updateGroupBuyProgressBar } from "./group-buy-progress.js";
-import { createPaidOrder } from "./order-data.js";
-import { getRecipientDefaultsKey, readRecipientDefaults } from "./recipient-defaults.js";
+import { getGroupBuyProgress, updateGroupBuyProgressBar } from "./progress.js";
+import { createPaidOrder } from "./orders.js";
+import { getRecipientDefaultsKey, readRecipientDefaults } from "./recipient.js";
 
 const detailDialog = document.createElement("dialog");
 detailDialog.className = "product-dialog";

@@ -1,129 +1,178 @@
-## 使用者：判定狀態、登入與註冊
-### auth.js
-- `showAuthMessage()`：顯示或隱藏登入、註冊狀態訊息。
-- `renderUser()`：更新頁首登入者名稱與登入／登出按鈕，並發出 `auth:user-changed` 事件，通知其他前端模組。
-- `readResponse()`：讀取 JSON 回應；HTTP 請求失敗時以伺服器錯誤訊息顯示錯誤。
-- `setAuthMode()`：切換登入與註冊表單欄位、標籤及瀏覽器 autocomplete 設定。
-- `submitCredentials()`：送出登入或註冊請求；成功後更新使用者狀態並關閉表單。
-- `loadCurrentUser()`：頁面載入時確認目前 Session 對應的使用者，並處理 Google 登入失敗提示。
+# 專案執行流程與 JavaScript Functions 分類
 
-### 登入與註冊 API
-1. `GET /api/auth/me`：讀取目前 Session 的使用者，回傳 `{ user }`；未登入或帳號不存在時為 `{ "user": null }`。
-2. `POST /api/auth/register`：接收 `{ email, username, password }`；建立帳號並自動登入，回傳 `{ user }`。
-3. `POST /api/auth/login`：接收 `{ identifier, password }`；`identifier` 可為 Email 或使用者名稱，登入成功後建立 Session，回傳 `{ user }`。
-4. `POST /api/auth/logout`：銷毀 Session 並清除 Cookie，成功回應 `204`。
-5. `GET /api/auth/google`：開始 Google OAuth 登入；未設定 OAuth 憑證時導回首頁並附上登入錯誤狀態。
-6. `GET /api/auth/google/callback`：接收 Google OAuth 回呼、驗證 state 與已驗證的 Email；連結既有帳號或建立新帳號並登入，失敗時導回首頁顯示錯誤。
+## 由啟動到頁面互動的 top-down 流程
 
-## 分類、商品列表與搜尋
-### app.js
-- `filterCards()`：依搜尋文字及目前選取的分類過濾首頁商品卡片。
+### 1. Node.js 啟動伺服器
 
-### commodity.js
-- `showCatalogMessage()`：顯示或隱藏商品列表載入狀態訊息。
-- `mapCategory()`：將 API 商品分類轉換為前端分類代碼。
-- `createGroupBuyCard()`：依團購資料建立商品卡片，呈現圖片、價格、成團進度、剩餘數量及截止時間。
-- `createPageLink()`：建立分頁連結，並處理目前頁與不可用頁。
-- `renderCatalog()`：依分類、關鍵字及排序條件篩選商品，更新分頁及結果數量。
-- `loadPublicGroupBuys()`：呼叫公開團購 API，將伺服器商品加入或更新列表。
-- 商品列表支援分類、名稱搜尋、截止時間／價格／成團進度排序及分頁；初始 HTML 中的展示卡片會保留作為頁面示範內容。
+1. `node server.js` 載入環境變數，檢查 `SESSION_SECRET` 與 `PORT`。
+2. 建立 users、group-buys、orders 三個 JSON array store；各自有獨立的寫入佇列。
+3. 讀取並驗證 `config.json` 的賣家 Email 白名單。
+4. 設定 JSON body parser 與 Session middleware。
+5. 註冊 `routes/api.js` 的 API 路由，再掛載 CSS、JS、圖片及 HTML 靜態檔案路徑。
+6. 設定 404 與統一錯誤處理，最後開始監聽指定 port。
 
-## 商品詳情與購物車
-### product-detail.js
-- `showProductMessage()`：顯示或隱藏商品詳情狀態訊息。
-- `readCart()`：讀取目前登入使用者的瀏覽器 `localStorage` 購物車並檢查資料格式。
-- `renderCart()`：呈現購物車項目、數量與小計。
-- `openCart()`：開啟購物車視窗；讀取失敗時顯示錯誤。
-- `promptLogin()`：需要登入時開啟登入視窗。
-- `requestAuthenticatedAction()`：確認使用者登入狀態，決定立即執行購物車操作或先提示登入。
-- `performAuthenticatedAction()`：執行加入購物車、立即購買或開啟購物車操作。
-- `loadGroupBuys()`：呼叫公開團購 API，並重用已進行中的商品資料請求。
-- `productFromCard()`：將商品卡片資料整理成詳情視窗使用的商品格式。
-- `renderProduct()`：呈現商品圖片、價格、規格、庫存、團購進度與配送資訊。
-- `updateSelectedVariant()`：依所選規格更新價格、可購買數量與按鈕狀態。
-- `openProduct()`：開啟商品詳情並載入最新團購資料。
-- `addActiveProductToCart()`：驗證規格與購買數量，將商品寫入使用者的本機購物車；「立即購買」目前只加入購物車並開啟購物車。
-- 商品及購物車視窗會處理登入狀態變更、未登入操作、關閉與從網址 `?group=` 開啟指定商品。
+### 2. 瀏覽器請求 HTML
 
-### cart-state.js
-- `renderCartBadge()`：依登入使用者的本機購物車更新頁首購物車數量；未登入時隱藏數量。
-- 監聽 `auth:user-changed`、`cart:updated` 與瀏覽器 `storage` 事件，讓購物車圖示同步更新。
+Express 先處理 middleware，再依序檢查已註冊的 API 路由和靜態檔案。一般頁面由 `html/` 提供；`/seller.html` 會先檢查登入狀態及賣家白名單，無權限時導回首頁。
 
-## 側邊欄與個人資料設定
-### aside.js
-- 載入 `aside.html` 後初始化側邊欄與選單數量，並發出 `aside:ready` 事件。
-- `updateSellerMenu()`：依登入使用者的賣家權限顯示或隱藏賣家選單。
-- `setActiveMenu()`：依目前網址標示作用中的側邊欄連結。
-- `setupSidebarCounts()`：計算商品及訂單頁的項目數量；商品數量會合併公開團購 API 資料。
-- `setupSidebarToggle()`：設定桌面版收合、手機版抽屜選單與遮罩點擊操作。
+### 3. 頁面底部載入共用與頁面 JavaScript
 
-### setting.js 與 recipient-defaults.js
-- `setting.js`：更新登入使用者的顯示名稱，並將預設收件人姓名、電話與配送方式儲存在該使用者的瀏覽器 localStorage。
-- `recipient-defaults.js`：共用預設收件資訊的 localStorage key 與讀取、格式驗證。
-- `PATCH /api/auth/profile`：驗證登入狀態與使用者名稱後更新 `data/users.json` 的 `name`。
+HTML 在頁面底部載入共用檔案與頁面模組。各頁載入組合如下：
 
-## 賣家中心與團購管理
-### seller.js
-- `showGroupStatus()`：顯示賣家團購操作結果或錯誤。
-- `readGroupBuyResponse()`：讀取團購 API JSON 回應，HTTP 失敗時回報伺服器錯誤訊息。
-- `readSellerOrderResponse()`：讀取賣家訂單 API 回應並回報錯誤。
-- `createCell()`：建立賣家團購表格欄位。
-- `renderSellerOrder()`：呈現已達標團購的訂單與收件資訊，並提供標記出貨操作。
-- `loadSellerOrders()`：讀取目前賣家可處理的已成團訂單。
-- `renderGroupBuy()`：呈現團購商品、進度、庫存、截止時間、狀態與編輯按鈕。
-- `updateGroupFilters()`：依選取狀態篩選賣家團購列。
-- `updateGroupBuyList()`：新增或更新單筆團購列及統計資料。
-- `updateGroupCount()`：更新賣家團購筆數。
-- `updateSellerStats()`：計算進行中團購、已付款數量與成團成功率。
-- `renderEmptyGroupRow()`：建立尚無團購資料時的提示列。
-- `formatLocalDateTime()`：將日期轉換為本地 `datetime-local` 欄位格式。
-- `createVariantRow()`：建立商品規格及庫存輸入列。
-- `getCreateGroupFormMarkup()`：產生建立／編輯團購表單。
-- `setupGroupForm()`：初始化表單、驗證圖片與規格資料、上傳圖片，並呼叫建立或更新 API。
-- `openCreateGroupModal()`：開啟建立或編輯團購視窗並帶入既有資料。
-- `loadGroupBuys()`：載入目前賣家的團購列表並更新統計。
-- `initializeSellerPage()`：初始化建立按鈕、狀態篩選與團購資料載入。
+| 頁面 | 載入的 JavaScript |
+|---|---|
+| `index.html` | `aside.js`、`home.js`、`product.js`、`cart.js`、`auth.js` |
+| `commodity.html` | `aside.js`、`catalog.js`、`product.js`、`cart.js`、`auth.js` |
+| `seller.html` | `aside.js`、`cart.js`、`auth.js`、`seller.js` |
+| `setting.html` | `aside.js`、`auth.js`、`setting.js` |
+| `order.html` | `aside.js`、`cart.js`、`auth.js`、`order.js` |
+| `order-detail.html` | `aside.js`、`cart.js`、`auth.js`、`order-detail.js` |
+| `contract.html` | `aside.js`、`cart.js`、`auth.js` |
 
-### 團購 API
-1. `GET /api/group-buys`：公開讀取所有團購，回傳 `{ groupBuys }`；每筆資料包含伺服器計算的 `remainingQuantity` 與 `status`。
-2. `GET /api/group-buys/mine`：需登入且具賣家權限，讀取目前賣家的團購，回傳 `{ groupBuys }`。
-3. `POST /api/group-buys`：需賣家權限；接收商品名稱、分類、描述、圖片、規格與庫存、成團最低數量、截止時間及配送資訊，建立團購並回傳 `{ groupBuy }`，成功狀態為 `201`。
-4. `PUT /api/group-buys/:groupId`：需賣家權限；更新該賣家的團購並回傳 `{ groupBuy }`。截止時間只能延後；已有付款或預扣訂單時，商品條件與既有規格受限制，規格庫存只可增加。
-5. `POST /api/group-buys/images`：需賣家權限；以原始圖片內容上傳，`Content-Type` 支援 `image/jpeg`、`image/png`、`image/webp`，單張最多 5 MB；成功回傳 `{ image: { url, mimeType, size } }`，狀態為 `201`。
-6. `GET /api/group-buys/images/:imageName`：讀取已被團購引用的上傳圖片；未引用或不存在時回傳 `404`。
+`home.js`、`catalog.js`、`product.js`、`seller.js`、`setting.js`、`order.js`、`order-detail.js` 是 ES modules；它們會載入各自的共用模組。ES module 會先載入依賴，並由瀏覽器共用同一模組實例。
 
-### 訂單 API
-1. `POST /api/orders`：需登入；確認示範付款、驗證商品規格及名額、更新已付款量並將訂單保存至 `data/orders.json`。商品尚未達標時建立為「待成團」，達標後列入賣家中心待出貨清單。
-2. `GET /api/orders/mine`：需登入；讀取目前買家的訂單，並依團購最新進度回傳訂單狀態。
-3. `GET /api/orders/seller`：需賣家權限；只回傳目前賣家所屬且已達標的商品訂單。
-4. `PATCH /api/orders/:orderId/shipment`：需賣家權限；驗證商品歸屬與成團狀態後，將該商品訂單標記為已出貨。
-5. `POST /api/orders/:orderId/complete`：需登入且為該訂單買家；訂單全數出貨後可確認收貨。
+### 4. 共用初始化與登入狀態
 
-### 賣家頁面存取
-- `GET /seller.html`：只有已登入且 Email 在 `config.json` 的 `sellerAccess.allowedEmails` 名單中的使用者能讀取；其他使用者會被導回首頁。
-- 團購管理 API 未登入時回傳 `401`，登入但不具賣家權限時回傳 `403`。
+1. `aside.js` 非同步載入 `aside.html`；完成後更新側邊欄、選取目前頁面、設定數量與收合行為，最後發出 `aside:ready`。
+2. `auth.js` 註冊登入表單事件並呼叫 `GET /api/auth/me`。
+3. 取得登入狀態後，`renderUser()` 更新頁首並發出 `auth:user-changed`；失敗時發出 `auth:load-failed`。
+4. `cart.js`、`setting.js`、`seller.js`、`order.js`、`order-detail.js`、`product.js` 監聽登入事件，依使用者狀態更新畫面或處理等待中的操作。
+5. 各頁也會檢查 `window.authState.ready`，避免頁面模組比登入回應晚執行時漏掉初始狀態。
 
-## server.js 共用功能
-- `publicUser()`：挑選可公開回傳的使用者欄位，並計算賣家權限。
-- `normalizeEmail()`：驗證並正規化 Email，供帳號識別及權限比對使用。
-- `loadSellerAccessConfig()`：載入並驗證賣家 Email 白名單。
-- `isSellerAllowed()`：檢查使用者是否在賣家白名單。
-- `normalizeUsername()`：驗證使用者名稱並產生不區分大小寫的比對鍵。
-- `googleUsername()`：為 Google 新帳號產生不重複的使用者名稱。
-- `validatePassword()`：檢查密碼長度是否介於 8 到 128 個字元。
-- `passwordError()`、`invalidEmailError()`、`invalidLoginIdentifierError()`：建立登入與註冊輸入驗證錯誤。
-- `startSession()`：重新產生 Session，設定使用者 ID 並保存。
-- `readUsers()`、`writeUsers()`、`updateUsers()`：讀取、原子寫入及序列化更新 `data/users.json`。
-- `readGroupBuys()`、`writeGroupBuys()`、`updateGroupBuys()`：讀取、原子寫入及序列化更新 `data/group-buys.json`。
-- `readOrders()`、`writeOrders()`、`updateOrders()`：讀取、原子寫入及序列化更新 `data/orders.json`。
-- `groupBuyStatus()`、`groupBuyWithComputedFields()`：依成團數、庫存與截止時間計算團購狀態及剩餘數量。
-- `orderWithCurrentStatus()`：依最新團購達標與各商品出貨進度計算訂單狀態。
-- `validateGroupBuy()`：驗證並正規化團購欄位、規格、圖片、日期及配送設定。
-- `getRequestUser()`、`requireSellerAccess()`：依 Session 取得使用者並保護賣家管理 API。
-- `findUserById()`：依 ID 查找使用者。
-- `saveSession()`、`regenerateSession()`、`destroySession()`：封裝 Session 儲存、重新產生及註銷。
+### 5. 頁面取得資料並呈現
+
+- **首頁**：`home.js` 呼叫 `GET /api/group-buys`，排序並顯示最新團購；搜尋與分類變更會重新 render。
+- **商品列表**：`catalog.js` 取得公開團購，依分類、關鍵字、排序及頁碼 render 卡片。
+- **商品與購物車**：`product.js` 建立商品、購物車、結帳 dialog；需要時載入團購資料、讀取使用者的 localStorage 購物車並處理下單。
+- **賣家中心**：收到 `aside:ready` 後初始化管理介面，呼叫 `GET /api/group-buys/mine` 和 `GET /api/orders/seller`；新增、編輯、刪除團購或標記出貨時呼叫相應 API。
+- **個人設定**：`setting.js` 依登入狀態 render 表單；儲存名稱呼叫 `PATCH /api/auth/profile`，預設收件資料則存在該使用者的 localStorage。
+- **訂單列表**：`order.js` 依登入者呼叫 `GET /api/orders/mine`，若伺服器不可用則嘗試讀取舊的本機訂單，再依狀態 render。
+- **訂單詳情**：`order-detail.js` 依網址中的訂單 ID 載入訂單；確認收貨時呼叫 `POST /api/orders/:orderId/complete`。
+
+### 6. 事件驅動的資料同步
+
+- `progress.js` 每 10 秒在頁面可見時發出 `group-buy-progress:updated`；首頁、商品列表、商品詳情、訂單及賣家中心據此更新資料或畫面。
+- 購物車異動發出 `cart:updated`；`cart.js` 更新頁首數量。
+- 訂單狀態改變發出 `orders:updated`；訂單列表、訂單詳情及側邊欄數量會重新載入。
+- 登入狀態改變發出 `auth:user-changed`；各模組據此更新登入 UI、權限呈現及使用者資料。
+- 許多頁面也會在視窗重新取得焦點時重新載入訂單資料。
+
+## JavaScript Functions 依功能分類
+
+以下列出 `js/` 中宣告的具名函式；同一函式可能同時涉及多個責任。事件監聽中的匿名 callback 依綁定事件集中整理於「事件處理」。
+
+### 1. 啟動／初始化
+
+- `aside.js`：`setupSidebarCounts()`、`setupProductCount()`、`setupOrderCount()`、`setupSidebarToggle()`；側邊欄載入完成後呼叫。
+- `auth.js`：`loadCurrentUser()`；模組載入後立即確認登入狀態。
+- `seller.js`：`initializeSellerPage()`；賣家頁側邊欄完成載入，或管理 modal 已存在時啟動。
+- `seller.js`：`setupGroupForm()`；開啟新增／編輯團購表單時初始化欄位與送出事件。
+- 其他頁面模組在載入時立即查找 DOM、註冊事件並執行初始載入，無另外包成單一 `init()` 函式。
+
+### 2. 資料載入／儲存／API
+
+- `auth.js`：`readResponse()`、`loadCurrentUser()`。
+- `aside.js`：`setupProductCount()`、`setupOrderCount()`；內部的 `updateCount()` 載入商品／訂單數量。
+- `home.js`：`loadGroupBuys()`。
+- `catalog.js`：`loadPublicGroupBuys()`。
+- `product.js`：`readCart()`、`loadGroupBuys()`。
+- `orders.js`：`ordersStorageKey()`、`getOrders()`、`readOrderResponse()`、`fetchOrders()`、`createPaidOrder()`、`completeOrder()`。
+- `recipient.js`：`getRecipientDefaultsKey()`、`readRecipientDefaults()`。
+- `order.js`：`loadUserOrders()`。
+- `order-detail.js`：`loadOrder()`。
+- `seller.js`：`readSellerResponse()`、`loadSellerOrders()`、`loadGroupBuys()`。
+- `setting.js`：`submitSettings()`；儲存個人資料至 API，並儲存預設收件資料至 localStorage。
+
+### 3. DOM render／畫面內容
+
+- `auth.js`：`renderUser()`。
+- `aside.js`：`updateSellerMenu()`、`setActiveMenu()`。
+- `cart.js`：`renderCartBadge()`。
+- `home.js`：`renderHomeCatalog()`。
+- `catalog.js`：`showCatalogMessage()`、`createPageLink()`、`renderCatalog()`。
+- `group-card.js`：`createGroupBuyCard()`。
+- `progress.js`：`updateGroupBuyProgressBar()`。
+- `order.js`：`createElement()`、`renderOrderItem()`、`getStatusLine()`、`renderOrderCard()`、`renderOrders()`、`showLoadStatus()`。
+- `order-detail.js`：`createElement()`、`renderOrderMessage()`、`renderMissingOrder()`、`renderItems()`、`renderTimeline()`、`renderOrderDetail()`。
+- `product.js`：`showProductMessage()`、`renderCart()`、`renderCheckoutSummary()`、`renderProduct()`、`formatDeadline()`。
+- `seller.js`：`createCell()`、`renderSellerOrder()`、`renderEmptySellerOrderRow()`、`renderGroupBuy()`、`renderEmptyGroupRow()`、`getCreateGroupFormMarkup()`、`updateGroupBuyList()`、`updateGroupCount()`、`updateSellerStats()`、`showGroupStatus()`、`showSellerOrderStatus()`。
+- `setting.js`：`renderSettings()`、`showSettingsStatus()`。
+
+### 4. UI state 修改／使用者操作
+
+- `auth.js`：`showAuthMessage()`、`setAuthMode()`。
+- `filter.js`：`filterCards()`。
+- `order.js`：`setActiveFilter()`。
+- `product.js`：`updateCartItem()`、`openCheckout()`、`updateCheckoutLocation()`、`continueToDemoPayment()`、`confirmDemoPayment()`、`openCart()`、`promptLogin()`、`requestAuthenticatedAction()`、`performAuthenticatedAction()`、`updateSelectedVariant()`、`updateQuantityControls()`、`chooseVariant()`、`openProduct()`、`addActiveProductToCart()`。
+- `seller.js`：`shipSellerOrder()`、`deleteGroupBuy()`、`updateGroupFilters()`、`openCreateGroupModal()`、`addVariant()`、`updateVariantControls()`、`updateStockTotal()`。
+- `setting.js`：`submitSettings()`。
+- `aside.js`：內部的 `setCollapsed()` 修改側邊欄展開／收合狀態。
+
+### 5. Event handler 與事件關係
+
+- `auth.js`：`submitCredentials()` 處理登入／註冊表單；匿名 handlers 處理開啟、關閉、切換模式、Google 登入及登出。
+- `aside.js`：監聽登入狀態更新賣家選單；`updateCount()` 會因登入、訂單更新、視窗 focus 或 storage 事件重新讀取數量；匿名 handlers 控制側邊欄按鈕、遮罩與螢幕尺寸變更。
+- `cart.js`：監聽登入、`cart:updated`、storage 事件後執行 `renderCartBadge()`。
+- `filter.js`：搜尋輸入／送出及分類點擊後執行 `filterCards()`。
+- `home.js`：搜尋、分類與 `group-buy-progress:updated` 事件觸發 render 或重新載入。
+- `catalog.js`：搜尋、分類、排序及 `group-buy-progress:updated` 事件觸發 render 或重新載入。
+- `product.js`：處理商品卡、購物車、數量、規格、圖片縮圖、結帳、登入等操作；監聽登入、進度事件，依 URL 的 `?group=` 開啟指定商品。
+- `seller.js`：團購表單送出會呼叫 `setupGroupForm()` 內的處理流程；出貨按鈕呼叫 `shipSellerOrder()`、刪除按鈕呼叫 `deleteGroupBuy()`；登入、`aside:ready` 與進度事件會初始化或重新載入資料。
+- `setting.js`：`submitSettings()` 處理表單送出；監聽登入及登入狀態載入失敗事件。
+- `order.js`：`loadUserOrders()` 回應登入及訂單／團購進度變更；篩選、提醒、載入更多按鈕處理列表 UI。
+- `order-detail.js`：`loadOrder()` 回應登入、訂單／團購進度變更及 focus；確認收貨按鈕呼叫完成訂單 API。
+- `progress.js`：可見頁面每 10 秒發出 `group-buy-progress:updated`。
+
+### 6. Error handling
+
+- API 回應解析與錯誤訊息：`auth.js` 的 `readResponse()`、`orders.js` 的 `readOrderResponse()`、`seller.js` 的 `readSellerResponse()`。
+- 資料載入失敗並呈現提示：`loadCurrentUser()`、`loadPublicGroupBuys()`、`loadGroupBuys()`（首頁、商品詳情及賣家中心）、`loadUserOrders()`、`loadOrder()`、`loadSellerOrders()`。
+- localStorage 格式／讀取錯誤：`getOrders()`、`readCart()`、`readRecipientDefaults()`；呼叫端會在表單、購物車或頁面顯示錯誤。
+- 操作失敗的回復與提示：`submitCredentials()`、`updateCartItem()`、`openCart()`、`openCheckout()`、`confirmDemoPayment()`、`addActiveProductToCart()`、`submitSettings()`、`shipSellerOrder()`、`deleteGroupBuy()`。
+- 側邊欄數量載入失敗會記錄錯誤；訂單數量會顯示 `!`，避免看起來像成功取得數量。
+
+### 7. 共用資料轉換／格式工具
+
+- `group-card.js`：`mapGroupBuyCategory()`；`progress.js`：`getGroupBuyProgress()`。
+- `orders.js`：`orderStatuses`、`formatOrderDate()`；`order.js`：`detailUrl()`、`orderNeedsAction()`、`sortedOrders()`。
+- `product.js`：`productFromCard()`、`getProductStatus()`、`isProductUnavailable()`。
+- `seller.js`：`formatLocalDateTime()`、`createVariantRow()`。
+- `recipient.js`：`getRecipientDefaultsKey()`。
+
+## API 路由摘要
+
+### 登入與帳號
+
+1. `GET /api/auth/me`：取得目前登入者。
+2. `POST /api/auth/register`：註冊並建立登入 Session。
+3. `POST /api/auth/login`：以 Email 或使用者名稱登入。
+4. `POST /api/auth/logout`：銷毀 Session。
+5. `PATCH /api/auth/profile`：更新個人顯示名稱。
+6. `GET /api/auth/google`、`GET /api/auth/google/callback`：Google OAuth 登入流程。
+
+### 團購
+
+1. `GET /api/group-buys`：公開讀取團購列表。
+2. `GET /api/group-buys/mine`：讀取目前賣家的團購。
+3. `POST /api/group-buys`、`PUT /api/group-buys/:groupId`、`DELETE /api/group-buys/:groupId`：新增、更新、刪除團購。
+4. `POST /api/group-buys/images`、`GET /api/group-buys/images/:imageName`：上傳及讀取已被團購引用的圖片。
+
+### 訂單
+
+1. `POST /api/orders`：建立示範付款訂單並更新團購已付款數量。
+2. `GET /api/orders/mine`、`GET /api/orders/seller`：讀取買家或賣家可管理的訂單。
+3. `PATCH /api/orders/:orderId/shipment`：賣家標記出貨。
+4. `POST /api/orders/:orderId/complete`：買家確認收貨。
+
+## Server-side 共用功能
+
+- `server.js`：檢查環境設定、建立 Express 與 Session middleware，載入賣家白名單，註冊 API、靜態檔案和錯誤處理。
+- `routes/api.js`：依功能註冊登入、團購、訂單及賣家頁面路由。
+- `lib/json-array-store.js` 的 `createJsonArrayStore()`：共用 JSON 陣列讀取、缺檔初始化、原子寫入及同一資料檔的序列化更新。
+- `server.js` 的資料與驗證 helper：使用者 Email／名稱驗證、密碼處理、Session 操作、賣家權限、團購驗證與訂單狀態計算。
 
 ## 尚未串接的功能
+
 - 購物車資料只儲存在使用者瀏覽器的 `localStorage`，沒有購物車 API。
-- 付款仍是示範流程，不會進行實際金流交易；新訂單與出貨狀態會儲存在伺服器 `data/orders.json`。
-- 既有瀏覽器 `localStorage` 訂單只供買家檢視，不會出現在賣家中心。
+- 付款是示範流程，不會進行實際金流交易；訂單與出貨狀態儲存在伺服器 JSON 資料檔。
+- 舊的瀏覽器 localStorage 訂單只供買家檢視，不會出現在賣家中心。

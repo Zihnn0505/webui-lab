@@ -1,4 +1,4 @@
-import { completeOrder, fetchOrders, getOrders, formatOrderDate, orderStatuses } from "./order-data.js";
+import { completeOrder, fetchOrders, getOrders, formatOrderDate, orderStatuses } from "./orders.js";
 
 const detailRoot = document.querySelector("#order-detail-content");
 const orderId = new URLSearchParams(window.location.search).get("id");
