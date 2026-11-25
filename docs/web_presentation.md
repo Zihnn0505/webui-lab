@@ -123,6 +123,561 @@ HTML 在頁面底部載入共用檔案與頁面模組。各頁載入組合如下
 - `order-detail.js`：`loadOrder()` 回應登入、訂單／團購進度變更及 focus；確認收貨按鈕呼叫完成訂單 API。
 - `progress.js`：可見頁面每 10 秒發出 `group-buy-progress:updated`。
 
+## Event 操作與 DOM 影響
+
+### Event 是什麼？
+
+Event（事件）是瀏覽器或程式用來通知「某件事發生了」的訊息。例如使用者輸入文字會觸發 `input`，成功登入會觸發自訂的 `auth:user-changed`。Listener（監聽器）綁在特定 DOM element、`document` 或 `window` 上；事件發生時，瀏覽器執行對應 callback，再由 callback 呼叫具名函式或直接更新畫面。
+
+- **原生事件**：由瀏覽器或使用者操作產生，例如 `click`、`submit`、`change`、`focus`、`storage`。
+- **自訂事件**：程式使用 `dispatchEvent()` 主動發出，例如 `cart:updated`、`orders:updated`。這些事件讓模組彼此通知，不需直接互相呼叫。
+- **事件委派**：Listener 綁在較上層的 `document` 或列表容器，再用 `event.target.closest()` 判斷實際被操作的子元素；適合動態產生的商品卡或列表列。
+- 各操作的「Possible side effect」描述目前程式的連動範圍；只改本頁 DOM 的事件不會自動呼叫其他模組。
+
+### Interaction 格式
+
+以下每個操作都使用同一組欄位：
+
+- **Event**：瀏覽器原生事件或程式發出的自訂事件。
+- **Listener**：綁定事件的 DOM element；若沒有 JavaScript listener，會註明由 HTML 預設導覽或表單行為處理。
+- **Function**：實際執行的 handler 與後續函式。
+- **DOM target**：使用者操作的元素及程式會更新的元素。
+- **DOM change**：屬性、文字、節點、顯示狀態或導覽位置如何變化。
+- **UI result**：使用者實際看到的結果。
+- **Possible side effect**：API、localStorage、跨模組事件或其他既有功能連動。
+
+### 登入、註冊與帳號
+
+#### [Interaction] 開啟登入／註冊視窗
+
+- **Event:** `click`
+- **Listener:** `#auth-open-button`
+- **Function:** 匿名 callback → `setAuthMode(false)`
+- **DOM target:** `#auth-dialog`、`#auth-title`、`#auth-identifier`
+- **DOM change:** 開啟 dialog，切到登入模式，清空密碼與提示，將焦點移到識別欄位。
+- **UI result:** 顯示 Email／使用者名稱與密碼欄位，可再切換註冊。
+- **Possible side effect:** 僅改變登入 UI。
+
+#### [Interaction] 關閉登入／註冊視窗
+
+- **Event:** 關閉按鈕 `click` 或原生 dialog `close`（例如按 Escape）。
+- **Listener:** `#auth-close-button` 的 click listener；`product.js` 另監聽 `#auth-dialog` 的 `close`。
+- **Function:** click callback 呼叫 `authDialog.close()`；close 時若有等待中的商品操作，清除操作並由 `showProductMessage()` 顯示取消提示。
+- **DOM target:** `#auth-dialog`、商品詳情狀態訊息。
+- **DOM change:** 關閉登入 dialog；若等待中的商品操作被取消，清除 pending action 並更新商品提示。
+- **UI result:** 返回原頁面；已取消登入時顯示需登入的提示。
+- **Possible side effect:** 不會登出或送 API；只有商品流程先要求登入時才有等待操作要取消。
+
+#### [Interaction] 從未登入的設定頁前往登入
+
+- **Event:** 點擊「登入／註冊」或「前往首頁登入」連結的原生 `click`／導覽。
+- **Listener:** `html/setting.html` 的 `#settings-auth-link` 或登入提示區 `<a href="index.html">`；沒有 JavaScript click listener。
+- **Function:** 瀏覽器載入首頁；首頁的 `auth.js` 再呼叫 `loadCurrentUser()`。
+- **DOM target:** 連結及新載入的首頁登入 dialog。
+- **DOM change:** 導覽至 `index.html`；使用者需再按首頁登入入口開啟 dialog。
+- **UI result:** 返回首頁後手動開啟登入／註冊。
+- **Possible side effect:** 設定頁不會保留未登入時輸入的內容。
+
+#### [Interaction] 切換登入與註冊
+
+- **Event:** `click`
+- **Listener:** `#auth-mode-toggle`
+- **Function:** 匿名 callback → `setAuthMode()`
+- **DOM target:** `#auth-title`、`#auth-submit-button`、`#auth-identifier-label`、`#auth-username-field`、`#auth-password`、`#auth-status`
+- **DOM change:** 更新欄位標籤、placeholder、autocomplete、註冊名稱欄位的顯示與必填狀態，清除密碼與狀態訊息。
+- **UI result:** 同一個 dialog 切換為「登入」或「建立帳號」表單。
+- **Possible side effect:** 不會送出 API；註冊不會寄送 Email 驗證信。
+
+#### [Interaction] 登入或建立帳號
+
+- **Event:** `submit`
+- **Listener:** `#auth-form`
+- **Function:** `submitCredentials()` → `readResponse()` → 成功時 `renderUser()`
+- **DOM target:** `#auth-submit-button`、`#auth-status`、`#auth-dialog`、頁首 `#auth-user`、`#user-name`、`#logout-button`
+- **DOM change:** 送出期間停用按鈕並顯示進度；失敗顯示錯誤；成功關閉 dialog、重設表單並更新登入者資訊。
+- **UI result:** 成功登入／註冊後頁首顯示使用者名稱與登出按鈕。
+- **Possible side effect:** 呼叫 `POST /api/auth/login` 或 `POST /api/auth/register`；`renderUser()` 設定 `window.authState` 並發出 `auth:user-changed`，使購物車、設定、訂單與賣家區域同步。
+
+#### [Interaction] Google 登入
+
+- **Event:** `click`
+- **Listener:** `#auth-google-button`
+- **Function:** 匿名 callback → `window.location.assign("api/auth/google")`；回站後由 `loadCurrentUser()` 接續。
+- **DOM target:** `#auth-google-button`、`#auth-status`、瀏覽器目前頁面。
+- **DOM change:** 顯示連線提示並停用按鈕，接著導向 Google OAuth。
+- **UI result:** 完成 Google 驗證後回到網站；失敗時顯示登入錯誤提示。
+- **Possible side effect:** 會離開目前頁面並經過 Google OAuth；OAuth 未設定或失敗會透過 `authError` 參數回到登入 dialog。
+
+#### [Interaction] 登出
+
+- **Event:** `click`
+- **Listener:** `#logout-button`
+- **Function:** 匿名 async callback → `POST /api/auth/logout` → `renderUser(null)`
+- **DOM target:** `#logout-button`、`#auth-user`、`#user-name`、頁面上依使用者狀態顯示的內容。
+- **DOM change:** 確認後顯示忙碌狀態；成功隱藏登入者與登出按鈕，顯示登入入口。
+- **UI result:** 使用者登出，需重新登入才能操作購物車、訂單或賣家功能。
+- **Possible side effect:** 成功發出 `auth:user-changed`；賣家資料被清除、設定表單切回登入提示、訂單重載為未登入狀態。使用者按取消則不送出請求。
+
+#### [Interaction] 載入頁面時恢復登入狀態
+
+- **Event:** 頁面 JS 初始化；不是使用者 DOM event。
+- **Listener:** 無；`auth.js` 載入後直接呼叫 `loadCurrentUser()`。
+- **Function:** `loadCurrentUser()` → `readResponse()` → `renderUser()`。
+- **DOM target:** 頁首登入資訊及各模組監聽 `auth:user-changed` 的畫面。
+- **DOM change:** `/api/auth/me` 成功時更新使用者 UI；若失敗則發出 `auth:load-failed`。
+- **UI result:** 重新整理後維持伺服器 Session 所代表的登入狀態。
+- **Possible side effect:** 透過自訂事件同步購物車數量、設定表單、訂單與賣家頁；不依賴瀏覽器儲存登入密碼。
+
+### 導覽、搜尋與商品瀏覽
+
+#### [Interaction] 開啟首頁、瀏覽商品、我的訂單、設定或賣家中心
+
+- **Event:** 點擊 `<a>` 的原生 `click`／導覽。
+- **Listener:** HTML 錨點預設導覽；側邊選單由 `aside.js` 非同步載入到 `#aside-container`，沒有額外的導覽 click handler。
+- **Function:** 瀏覽器載入 `href` 指向的頁面；新頁面的模組各自初始化。`/seller.html` 另由伺服器檢查賣家權限。
+- **DOM target:** `.menu__link` 及新頁面的 document。
+- **DOM change:** 目前頁面被目標 HTML 取代；新頁面載入後 `setActiveMenu()` 標記目前選單。
+- **UI result:** 可在首頁、商品目錄、我的訂單、設定、聯絡頁之間切換。
+- **Possible side effect:** 頁面導覽會重新載入頁面與初始資料；未登入或不在賣家白名單時開啟賣家中心會被導回首頁。**付款成功後不會自動跳到「我的訂單」列表**，可點側邊欄「我的訂單」前往。
+
+#### [Interaction] 收合／展開側邊欄
+
+- **Event:** `click`、overlay `click`、`MediaQueryList change`
+- **Listener:** `#sidebar-toggle`、`.overlay`、`window.matchMedia("(max-width: 960px)")`
+- **Function:** `setupSidebarToggle()` 內的 `setCollapsed()`。
+- **DOM target:** `.app`、`#sidebar-toggle`。
+- **DOM change:** 切換 `.sidebar-collapsed`，更新 `aria-expanded` 與 `aria-label`；尺寸跨過 960px 時跟隨桌面／手機預設狀態。
+- **UI result:** 桌面可收合側欄，手機側欄以抽屜方式開啟或關閉。
+- **Possible side effect:** 只影響目前頁面的版面狀態。
+
+#### [Interaction] 搜尋首頁商品
+
+- **Event:** 搜尋欄 `input`；表單 `submit`。
+- **Listener:** `home.js` 的 `.search input[name="q"]` 與 `.search`。
+- **Function:** `renderHomeCatalog()`。
+- **DOM target:** `#home-hot-cards`、`#home-catalog-status`。
+- **DOM change:** 依關鍵字篩選資料並重新建立首頁商品卡片或空結果訊息。
+- **UI result:** 首頁最多顯示符合條件的 4 個最新團購。
+- **Possible side effect:** 不呼叫 API；送出表單會 `preventDefault()`，不重新載入頁面。
+
+#### [Interaction] 篩選首頁商品分類
+
+- **Event:** `click`
+- **Listener:** `home.js` 的 `[data-category]` 按鈕／連結。
+- **Function:** click callback 更新分類狀態後呼叫 `renderHomeCatalog()`。
+- **DOM target:** 分類按鈕／連結、`#home-hot-cards`、`#home-catalog-status`。
+- **DOM change:** 更新 `is-active`、`aria-current`，重繪符合分類的商品卡片。
+- **UI result:** 首頁只顯示選定分類的最新團購。
+- **Possible side effect:** 不影響商品目錄的獨立篩選狀態。
+
+#### [Interaction] 搜尋、分類、排序及分頁瀏覽商品
+
+- **Event:** 搜尋 `input`／`submit`、分類 `click`、排序 `change`、分頁連結原生導覽。
+- **Listener:** `catalog.js` 的搜尋欄、表單、`.toolbar [data-category]`、`#sort-select`；分頁連結不另設 click listener。
+- **Function:** 搜尋／分類／排序時 `renderCatalog()`；初始及團購進度變更時 `loadPublicGroupBuys()`；分頁由瀏覽器讀取 `?page=` 後重新載入。
+- **DOM target:** `.cards`、`.pagination`、`.result-range`、`.result-total`、`#catalog-status` 與分類按鈕。
+- **DOM change:** 重繪商品卡、分頁、筆數與分類選取狀態；排序可選建立時間、截止時間、進度或價格。
+- **UI result:** 可搜尋並瀏覽分頁商品；點擊分頁後仍透過 URL query 保留頁碼。
+- **Possible side effect:** 公開資料由 `GET /api/group-buys` 取得；團購進度事件會觸發重新載入。`filter.js` 的 `filterCards()` 雖存在，但目前 HTML 未載入 `filter.js`，不是此頁實際執行路徑。
+
+#### [Interaction] 在其他頁面使用頂端搜尋欄
+
+- **Event:** 搜尋欄 `input`；表單 `submit`。
+- **Listener:** `seller.html`、`setting.html`、`order.html`、`order-detail.html`、`contract.html` 的 `.search` 欄位目前沒有頁面 JS handler；`filter.js` 也未被這些頁面載入。
+- **Function:** 沒有搜尋函式執行。
+- **DOM target:** 頂端 `.search` 表單與搜尋欄。
+- **DOM change:** 輸入時不會篩選目前頁面內容；送出時依表單預設行為提交／導覽。
+- **UI result:** 這些頁面的搜尋欄目前不會搜尋商品或訂單。
+- **Possible side effect:** 不影響目前列表，但可能因表單預設送出而重新載入頁面；這是目前未串接的 UI。
+
+#### [Interaction] 開啟商品詳情
+
+- **Event:** 商品卡區域 `click`，或進入帶有 `?group=<id>` 的商品網址。
+- **Listener:** `product.js` 的 `document` click 委派 listener；URL 開啟由模組初始化時讀取 query。
+- **Function:** click callback → `openProduct()` → `loadGroupBuys()` → `renderProduct()`；URL 入口使用同一載入與開啟流程。
+- **DOM target:** `.cards .card`、動態建立的商品詳情 dialog。
+- **DOM change:** 將商品圖片、價格、規格、庫存、進度、截止時間及配送資訊 render 到 dialog 並開啟。
+- **UI result:** 在目前頁面彈出商品詳情，可選規格與數量。
+- **Possible side effect:** 最新商品資料從 `GET /api/group-buys` 載入；點卡片內的連結亦會被委派 listener 接手，不一定離開目前頁面。
+
+#### [Interaction] 切換規格、圖片與購買數量
+
+- **Event:** 規格／縮圖 `click`；數量按鈕 `click` 或數量欄位 `input`。
+- **Listener:** `.product-detail__variants`、`.product-detail__thumbnails`、商品 dialog 內 `[data-quantity-step]` 按鈕與 `input[name="quantity"]`。
+- **Function:** 規格 → `chooseVariant()`；數量 → `updateQuantityControls()`；縮圖由匿名 callback 更新主圖。
+- **DOM target:** 規格按鈕、主圖片、縮圖、數量欄位、庫存文字、小計、加入／購買按鈕及狀態訊息。
+- **DOM change:** 更新所選樣式、主圖、數量、庫存上限、價格小計與按鈕 disabled 狀態；無效數量會修正並顯示提示。
+- **UI result:** 使用者能確認目前要購買的規格及數量。
+- **Possible side effect:** 只更新目前 dialog 的暫存狀態，不改伺服器庫存或購物車，直到按下加入或購買。
+
+### 購物車、結帳與我的訂單
+
+#### [Interaction] 開啟購物車
+
+- **Event:** `click`
+- **Listener:** `product.js` 綁在 `document`，以 `event.target.closest(".cart")` 判斷頂端購物車連結。
+- **Function:** click callback → `requestAuthenticatedAction("cart")` → `openCart()`；若登入狀態尚未確認則等待結果。
+- **DOM target:** `.cart`、購物車 dialog、`.cart-items`、`.cart-total`、`.cart-empty`。
+- **DOM change:** 讀取該使用者 localStorage 購物車、繪製項目及總額並開啟 dialog；讀取失敗時在商品詳情顯示錯誤。
+- **UI result:** 顯示購物車內容及「填寫購買與收件資訊」按鈕。
+- **Possible side effect:** 未登入時會要求登入；成功登入後接續原本開啟購物車的操作。
+
+#### [Interaction] 加入購物車／立即購買
+
+- **Event:** `click`
+- **Listener:** 商品詳情的 `.product-detail__add` 與 `.product-detail__buy`。
+- **Function:** click callback → `requestAuthenticatedAction()` → `performAuthenticatedAction()` → `addActiveProductToCart()`。
+- **DOM target:** 商品詳情狀態訊息、目前使用者的 `webui-cart-items:<userId>` localStorage、頂端購物車徽章。
+- **DOM change:** 驗證規格、數量與可購買庫存後寫入或更新購物車項目；顯示成功訊息。
+- **UI result:** 「加入購物車」保留在商品流程；「立即購買」會在加入後關閉詳情並直接開結帳表單。
+- **Possible side effect:** 未登入時先要求登入並在登入成功後續做；寫入後發出 `cart:updated` 更新頁首徽章。「立即購買」仍不會即時付款。
+
+#### [Interaction] 修改或刪除購物車項目
+
+- **Event:** `click`
+- **Listener:** `.cart-items` 的事件委派 listener，匹配 `[data-cart-action]`。
+- **Function:** callback → `updateCartItem(action, itemId)` → `renderCart()`。
+- **DOM target:** 被操作的購物車列、localStorage、購物車空狀態與總額。
+- **DOM change:** 增加／減少數量或移除品項；更新總額、空購物車提示及操作狀態訊息。
+- **UI result:** 購物車立即顯示更新後內容。
+- **Possible side effect:** 寫回目前使用者的 localStorage 並發出 `cart:updated`，同步頂端徽章；增加數量受商品可購買量限制。
+
+#### [Interaction] 開始結帳與填寫收件資訊
+
+- **Event:** `click`
+- **Listener:** `.cart-checkout` 按鈕；取貨方式的 `change` listener 另更新欄位。
+- **Function:** `openCheckout()`；配送選擇變更時 `updateCheckoutLocation()`。
+- **DOM target:** 結帳 dialog、`.checkout-summary`、買家／收件欄位、`.checkout-location`、`.checkout-address`。
+- **DOM change:** 以登入者與預設收件資料填入欄位，呈現購物車摘要；選宅配時顯示地址欄，選超商時要求門市欄。
+- **UI result:** 使用者確認品項與數量後填寫或修正收件及配送方式。
+- **Possible side effect:** 預設收件資料從該使用者 localStorage 讀取；此階段尚未建立伺服器訂單。
+
+#### [Interaction] 關閉商品、購物車或結帳視窗
+
+- **Event:** 關閉按鈕 `click`；點擊 dialog 背景區域時為 dialog `click`。
+- **Listener:** 各 dialog 內 `.product-dialog__close`；商品詳情及購物車 dialog 本身也監聽背景點擊。
+- **Function:** 匿名 callback 呼叫對應 dialog 的 `.close()`。
+- **DOM target:** 商品詳情、購物車或結帳 dialog。
+- **DOM change:** 關閉被操作的 dialog，不會重繪頁面。
+- **UI result:** 回到原本的商品頁面。
+- **Possible side effect:** 關閉本身不會清除購物車或建立訂單；付款成功畫面的「繼續逛逛」另有專用關閉操作。
+
+#### [Interaction] 送出收件資料並進入付款確認
+
+- **Event:** `submit`
+- **Listener:** `.checkout-form`
+- **Function:** `continueToDemoPayment()`
+- **DOM target:** 結帳表單、付款確認區、`.checkout-form__error`。
+- **DOM change:** 驗證必填與配送欄位；有效時暫存本次購買資料、隱藏表單並顯示付款確認金額。
+- **UI result:** 顯示付款方式與「確認付款」按鈕；無效資料留在表單並依瀏覽器／頁面提示修正。
+- **Possible side effect:** 呼叫 `preventDefault()`，不做一般表單導航；尚未扣款或寫入訂單。
+
+#### [Interaction] 返回修改收件資訊
+
+- **Event:** `click`
+- **Listener:** `.checkout-payment__back`
+- **Function:** 匿名 callback。
+- **DOM target:** `.checkout-payment`、`.checkout-form`、`#checkout-dialog-title`。
+- **DOM change:** 隱藏付款確認、重新顯示收件表單並恢復標題。
+- **UI result:** 可返回修正資料，不必重新選商品。
+- **Possible side effect:** 不送 API、不建立訂單。
+
+#### [Interaction] 確認示範付款並建立訂單
+
+- **Event:** `click`
+- **Listener:** `.checkout-payment__confirm`
+- **Function:** `confirmDemoPayment()` → `orders.js` 的 `createPaidOrder()`。
+- **DOM target:** 確認按鈕、`webui-cart-items:<userId>`、`.checkout-success`、`.checkout-error`。
+- **DOM change:** 忙碌期間停用按鈕；成功後清空購物車、顯示訂單編號／狀態及「查看訂單」連結。
+- **UI result:** 顯示示範付款成功，不會實際扣款。若失敗則顯示錯誤且保留購物車。
+- **Possible side effect:** `POST /api/orders` 建立伺服器訂單並更新團購已付款量；成功後發出 `cart:updated`、`group-buy-progress:updated`、`orders:updated`，同步商品進度、側邊欄數量、訂單與賣家資料。
+
+#### [Interaction] 下單後查看訂單詳情
+
+- **Event:** `click` 成功畫面中的「查看訂單」連結；HTML 原生導覽。
+- **Listener:** 沒有 JavaScript click listener；`confirmDemoPayment()` 先將連結 `href` 設為 `order-detail.html?id=<orderId>`。
+- **Function:** 瀏覽器開啟詳情頁；`order-detail.js` 依 `id` 呼叫 `loadOrder()`，資料由 `fetchOrders()` 取得。
+- **DOM target:** `.checkout-success__detail`、新頁 `#order-detail-content`。
+- **DOM change:** 導向訂單詳情頁並呈現品項、收件資訊、狀態及時間軸。
+- **UI result:** 進入**該筆訂單詳情**，不是「我的訂單」列表。
+- **Possible side effect:** 若要查看所有訂單，需另外點側邊欄「我的訂單」；導覽重新載入頁面，但訂單已保存於伺服器。
+
+#### [Interaction] 成功下單後選擇繼續逛逛
+
+- **Event:** `click`
+- **Listener:** `.checkout-success__close`
+- **Function:** 匿名 callback → `checkoutDialog.close()`
+- **DOM target:** 結帳成功 dialog。
+- **DOM change:** 關閉成功畫面，不導向其他頁面。
+- **UI result:** 回到目前商品頁繼續瀏覽。
+- **Possible side effect:** 訂單已建立且購物車已清空；不會撤銷或刪除訂單。
+
+#### [Interaction] 前往我的訂單列表
+
+- **Event:** 點擊側邊欄「我的訂單」連結的原生 `click`／導覽。
+- **Listener:** HTML `<a href="order.html">` 預設導覽，無 JavaScript click handler。
+- **Function:** 載入 `order.html` 後，`order.js` 的 `loadUserOrders()` 取得伺服器訂單並呼叫 `renderOrders()`。
+- **DOM target:** 新頁 `#order-list`、`#ended-order-list`、訂單筆數與狀態篩選區。
+- **DOM change:** 建立各筆訂單卡片，更新狀態、筆數、空畫面或錯誤提示。
+- **UI result:** 顯示目前登入者所有訂單，可依狀態篩選或點開詳情。
+- **Possible side effect:** 未登入會顯示空列表；API 失敗時會嘗試顯示本機舊訂單。下單成功不會自動導航到此頁。
+
+#### [Interaction] 篩選訂單、查看提醒與載入更多
+
+- **Event:** 篩選按鈕／提醒 `click`；「載入更多」`click`。
+- **Listener:** `order.js` 的 `[data-filter]`、`.order-reminder`、`.order-load-more`。
+- **Function:** 篩選及提醒 → `setActiveFilter()` → `renderOrders()`；載入更多 callback 增加 `visibleCount` 後呼叫 `renderOrders()`。
+- **DOM target:** 篩選按鈕、提醒、`#order-list`、`#ended-order-list`、空狀態及載入更多按鈕。
+- **DOM change:** 更新選取狀態與可見訂單卡片；每次切換 filter 將可見數量重設為 10。
+- **UI result:** 可只看待處理狀態、單一狀態或載入更多已取得的訂單。
+- **Possible side effect:** 篩選及載入更多只變更目前頁面，不重新呼叫 API；訂單更新事件才重新載入資料。
+
+#### [Interaction] 展開或收合已結束訂單
+
+- **Event:** 原生 `<summary>` `click`（鍵盤 Enter／Space 亦可）。
+- **Listener:** `html/order.html` 的 `<details id="ended-orders">` 原生行為；沒有 JavaScript click listener。
+- **Function:** 瀏覽器原生切換 `details.open`。
+- **DOM target:** `#ended-orders`、`#ended-order-list`。
+- **DOM change:** 顯示或隱藏已取消／已退款訂單清單；`order.js` render 時也會依目前 filter 設定展開狀態。
+- **UI result:** 使用者可展開查看已結束訂單。
+- **Possible side effect:** 只影響列表呈現，不會載入或修改訂單資料。
+
+#### [Interaction] 從訂單卡片開啟訂單詳情
+
+- **Event:** 點擊訂單卡片中的主要操作或「⋯」連結；HTML 原生導覽。
+- **Listener:** 動態建立的 `<a href="order-detail.html?id=...">` 預設導覽，沒有額外 JS click listener。
+- **Function:** `detailUrl(order)` 建立 URL；詳情頁載入後呼叫 `loadOrder()` 及 `renderOrderDetail()`。
+- **DOM target:** 訂單卡片中的 `.order-action--primary`／`.order-action--more`、新頁 `#order-detail-content`。
+- **DOM change:** 導向對應詳情頁，重繪訂單項目、收件資訊與時間軸。
+- **UI result:** 顯示所選訂單完整資訊；已出貨訂單可顯示「確認收貨」按鈕。
+- **Possible side effect:** 顯示資料以伺服器訂單為主；舊的本機訂單只在相容流程中使用。
+
+#### [Interaction] 從訂單詳情返回我的訂單
+
+- **Event:** 點擊「返回我的訂單」連結的原生 `click`／導覽。
+- **Listener:** `order-detail.js` 建立的 `<a href="order.html">`；沒有 JavaScript click listener。
+- **Function:** 瀏覽器載入 `order.html`，其 `order.js` 執行 `loadUserOrders()`。
+- **DOM target:** 返回連結及新頁 `#order-list`。
+- **DOM change:** 導向我的訂單列表並重新載入訂單卡片。
+- **UI result:** 回到訂單列表。
+- **Possible side effect:** 會重新請求訂單資料；詳情頁的暫存狀態不會保留。
+
+#### [Interaction] 確認收貨
+
+- **Event:** `click`
+- **Listener:** `renderOrderDetail()` 為已出貨訂單建立的「確認收貨」按鈕。
+- **Function:** async callback → `completeOrder(order.id)` → `renderOrderDetail()`。
+- **DOM target:** 確認收貨按鈕、訂單詳情內容、時間軸。
+- **DOM change:** 請求期間停用按鈕；成功後以更新後訂單重繪詳情；失敗恢復按鈕並加上錯誤訊息。
+- **UI result:** 訂單由已出貨更新為已完成，時間軸顯示完成。
+- **Possible side effect:** `POST /api/orders/:orderId/complete`；成功發出 `orders:updated`，同步我的訂單列表及側邊欄數量。
+
+### 賣家上架與管理
+
+#### [Interaction] 開啟建立新團購表單
+
+- **Event:** `click`
+- **Listener:** `#create-group-button`
+- **Function:** 匿名 callback → `openCreateGroupModal()` → `setupGroupForm()`。
+- **DOM target:** `#setting-modal`、`#setting-modal-title`、`#setting-modal-body`。
+- **DOM change:** 建立表單 DOM，顯示 modal，初始化規格欄位及截止時間下限，將焦點移至商品名稱。
+- **UI result:** 顯示可輸入商品、圖片、價格、庫存、成團門檻與配送條件的表單。
+- **Possible side effect:** 只有賣家頁初始化成功且使用者有權限時才可進入；API 仍會在伺服器端再次檢查賣家權限。
+
+#### [Interaction] 新增／移除規格與調整庫存
+
+- **Event:** 新增／移除按鈕 `click`；庫存輸入 `input`。
+- **Listener:** 團購表單的 `#add-group-variant`、各列 `.group-form__remove-variant`、`[name="variantStock"]`。
+- **Function:** `addVariant()`、`updateVariantControls()`、`updateStockTotal()`。
+- **DOM target:** `.group-form__variant-list`、每列移除按鈕、新增規格按鈕、`#group-stock-total`、`minimumQuantity`。
+- **DOM change:** 增減規格列、更新按鈕 disabled 狀態及庫存總和／最低成團上限。
+- **UI result:** 可設定 1 至 20 種規格並即時看到庫存合計。
+- **Possible side effect:** 僅更新表單草稿；已有訂單的團購會限制刪除或更動既有規格。
+
+#### [Interaction] 選擇上架圖片
+
+- **Event:** 圖片欄位 `change`
+- **Listener:** 團購表單的 `imageFiles` input。
+- **Function:** `setupGroupForm()` 內的 change callback。
+- **DOM target:** `#group-image-list`、`#create-group-message`。
+- **DOM change:** 顯示檔名並檢查最多 5 張及每張不超過 5 MB；不符合時顯示錯誤。
+- **UI result:** 使用者可確認將上傳的圖片與格式／大小問題。
+- **Possible side effect:** 選檔時尚未上傳；送出表單才會呼叫圖片上傳 API。
+
+#### [Interaction] 建立／上架團購
+
+- **Event:** `submit`
+- **Listener:** `#create-group-form`
+- **Function:** `setupGroupForm()` 內的 async submit callback → `readSellerResponse()` → 更新時 `updateGroupBuyList()`，新建後 `loadGroupBuys()`。
+- **DOM target:** 團購表單、送出按鈕、賣家團購列表、數量及統計、`#setting-modal`。
+- **DOM change:** 先驗證欄位並顯示忙碌狀態；上傳圖片後送出新增 API；成功時更新列表並關閉 modal，失敗時顯示錯誤。
+- **UI result:** 成功後新團購出現在「我的團購」列表並更新統計。
+- **Possible side effect:** 依序呼叫 `POST /api/group-buys/images`（有本機圖片時）與 `POST /api/group-buys`；不發即時進度事件，公開商品頁會在定時同步時讀到最新資料。
+
+#### [Interaction] 編輯團購
+
+- **Event:** 動態團購列中的「編輯」`click`，之後表單 `submit`。
+- **Listener:** `renderGroupBuy()` 建立的編輯按鈕；`setupGroupForm()` 綁定表單 submit。
+- **Function:** 編輯按鈕 → `openCreateGroupModal(groupBuy)` → `setupGroupForm(groupBuy)`；送出後呼叫更新 API。
+- **DOM target:** 團購列、`#setting-modal` 及其表單。
+- **DOM change:** 將現有資料填入表單；成功後更新團購列與統計並關閉 modal。
+- **UI result:** 可修改允許編輯的團購資訊。
+- **Possible side effect:** 呼叫 `PUT /api/group-buys/:groupId`；伺服器限制截止時間只能延後，已有訂單時限制商品條件及既有規格變更。
+
+#### [Interaction] 刪除未成團團購
+
+- **Event:** 動態團購列中「刪除」`click`。
+- **Listener:** `renderGroupBuy()` 建立的 `.seller-action--danger` 按鈕。
+- **Function:** callback → `deleteGroupBuy(groupBuy)` → 成功後更新列表。
+- **DOM target:** 刪除按鈕、該團購 `<tr>`、團購筆數及統計。
+- **DOM change:** 先由 `confirm()` 確認；成功後移除列，空列表時顯示空狀態並更新數字。
+- **UI result:** 未成團且沒有付款／預扣訂單的團購從賣家列表移除。
+- **Possible side effect:** 呼叫 `DELETE /api/group-buys/:groupId`；伺服器再次驗證刪除條件，取消確認不會送出 API。
+
+#### [Interaction] 賣家標記出貨
+
+- **Event:** 賣家訂單列「標記已出貨」`click`。
+- **Listener:** `renderSellerOrder()` 建立的 `.seller-action` 按鈕。
+- **Function:** callback → `shipSellerOrder()` → `loadSellerOrders()`。
+- **DOM target:** 出貨按鈕、`#seller-order-list`、`#seller-order-status`、待出貨統計。
+- **DOM change:** 請求期間停用按鈕並改文字；成功重載賣家訂單；失敗恢復按鈕並顯示錯誤。
+- **UI result:** 訂單列更新為已出貨，按鈕不再提供重複操作。
+- **Possible side effect:** 呼叫 `PATCH /api/orders/:orderId/shipment`，伺服器驗證賣家權限、商品歸屬及成團狀態；此 handler 不主動發 `orders:updated`，買家端會在 focus 或相關同步事件後更新。
+
+#### [Interaction] 關閉賣家團購編輯視窗
+
+- **Event:** 點擊 modal 的關閉按鈕或遮罩。
+- **Listener:** `#setting-modal-close` 與 `.setting-modal__overlay` 目前沒有 JavaScript listener。
+- **Function:** 沒有關閉函式；只有建立或更新成功的表單流程會設定 `#setting-modal.hidden = true`。
+- **DOM target:** `#setting-modal`、`.setting-modal__overlay`、`#setting-modal-close`。
+- **DOM change:** 目前點擊關閉按鈕或遮罩不會切換 `hidden` 狀態。
+- **UI result:** 使用者不能透過這兩個元素取消／關閉表單；需完成成功儲存後才會自動隱藏。
+- **Possible side effect:** 這是目前程式已存在但未接上 handler 的 UI；此文件記錄現況，不代表按鈕能正常關閉。
+
+#### [Interaction] 點擊賣家團購名稱
+
+- **Event:** 點擊團購名稱連結的原生 `click`／錨點導覽。
+- **Listener:** `renderGroupBuy()` 建立的 `<a class="seller-product__name" href="#">`；沒有 JavaScript click listener。
+- **Function:** 沒有團購詳情 handler；由瀏覽器處理 `#` 錨點。
+- **DOM target:** `.seller-product__name` 及目前頁面的 URL fragment。
+- **DOM change:** 不會開啟詳情或更新團購；可能將頁面捲回頂端。
+- **UI result:** 目前這個商品名稱連結沒有實際的查看詳情功能。
+- **Possible side effect:** 只改變 URL fragment／捲動位置，不呼叫 API。
+
+### 個人設定與其他頁面
+
+#### [Interaction] 儲存個人資料與預設收件資訊
+
+- **Event:** `submit`
+- **Listener:** `#profile-settings-form`
+- **Function:** `submitSettings()` → 成功後 `renderSettings()` 由 `auth:user-changed` listener 更新。
+- **DOM target:** 使用者名稱、收件人姓名、電話、配送方式、送出按鈕及 `#profile-settings-status`。
+- **DOM change:** 送出時顯示忙碌狀態；成功顯示完成訊息並以伺服器回傳資料更新使用者狀態；失敗顯示錯誤。
+- **UI result:** 顯示名稱及預設收件資料儲存完成。
+- **Possible side effect:** 名稱經 `PATCH /api/auth/profile` 寫入伺服器；預設收件資訊寫入該使用者 localStorage。更新名稱後發出 `auth:user-changed` 同步頁首名稱。
+
+#### [Interaction] 展開或收合聯絡頁常見問題
+
+- **Event:** 原生 `<summary>` `click`（鍵盤 Enter／Space 亦可）。
+- **Listener:** `html/contract.html` 的 `<details name="faq">` 原生行為；沒有 JavaScript listener。
+- **Function:** 瀏覽器原生切換目前 FAQ 的 `open` 狀態。
+- **DOM target:** `.contact-faq__item` 及其 `<summary>`。
+- **DOM change:** 展開或收合該題答案；同一個 `name="faq"` 群組在支援此原生群組行為的瀏覽器中同時只展開一題。
+- **UI result:** 使用者可在聯絡頁查看常見問題答案。
+- **Possible side effect:** 不呼叫 API，也不修改任何帳號、團購或訂單資料。
+
+#### [Interaction] 送出聯絡表單
+
+- **Event:** `<form>` 的原生 `submit`
+- **Listener:** 目前沒有 JavaScript listener；`html/contract.html` 的 `<form class="contact-form" action="#" method="post">` 使用瀏覽器預設表單行為。
+- **Function:** 沒有前端 handler 或聯絡 API。
+- **DOM target:** `.contact-form` 及目前頁面。
+- **DOM change:** 欄位未通過原生 `required`／Email 格式驗證時，瀏覽器阻止送出並標示欄位；驗證通過後依 `action="#"` 嘗試送出。
+- **UI result:** 未通過驗證時會看到瀏覽器提示；有效資料目前沒有應用程式提供的成功確認。
+- **Possible side effect:** HTML 註解明確指出目前沒有後端，`action="#"` 只是佔位；需實作 handler 與後端/API 才能可靠送出及保存訊息。
+
+### 跨模組同步事件
+
+#### [Interaction] 登入狀態改變
+
+- **Event:** 自訂 `auth:user-changed`，登入、註冊、登出或設定更新名稱後發出。
+- **Listener:** `document`。
+- **Function:** `aside.js` 更新賣家選單及訂單數；`cart.js` 執行 `renderCartBadge()`；`product.js` 更新登入狀態／接續等待操作；`setting.js` 執行 `renderSettings()`；`order.js` 執行 `loadUserOrders()`；`order-detail.js` 執行 `loadOrder()`；`seller.js` 重載或清空賣家資料。
+- **DOM target:** 頁首使用者資訊、賣家選單、購物車徽章、設定、商品操作提示、訂單與賣家列表。
+- **DOM change:** 各模組依事件 `detail.user` 更新自己的 DOM。
+- **UI result:** 登入狀態與目前使用者在各區域保持一致。
+- **Possible side effect:** 這是跨模組通知，不直接執行 API；各 listener 可能各自發起讀取請求。
+
+#### [Interaction] 登入狀態載入失敗
+
+- **Event:** 自訂 `auth:load-failed`，`GET /api/auth/me` 失敗時發出。
+- **Listener:** `document`。
+- **Function:** 商品、設定、訂單列表與訂單詳情各自顯示登入狀態錯誤並取消等待中的登入後操作。
+- **DOM target:** 商品提示、設定登入提示、訂單列表／詳情錯誤訊息。
+- **DOM change:** 顯示錯誤，不把未知狀態誤當成已登入。
+- **UI result:** 使用者可看到登入狀態目前無法確認。
+- **Possible side effect:** 不會寫入伺服器或 localStorage；避免未確認身份時執行待辦操作。
+
+#### [Interaction] 購物車內容更新
+
+- **Event:** 自訂 `cart:updated`，同頁購物車內容寫入或清空後發出。
+- **Listener:** `document`
+- **Function:** `cart.js` 的 `renderCartBadge()`。
+- **DOM target:** `.cart__count` 及 `.cart` 的 `aria-label`。
+- **DOM change:** 更新品項數；零件數時隱藏徽章，未登入或錯誤時顯示對應狀態。
+- **UI result:** 頁首購物車數量與購物車內容一致。
+- **Possible side effect:** 只同步本分頁的頂端徽章；跨分頁另依 `storage` 事件更新。
+
+#### [Interaction] 訂單內容更新
+
+- **Event:** 自訂 `orders:updated`，建立訂單或確認收貨成功後發出。
+- **Listener:** `document`
+- **Function:** `aside.js` 更新訂單數；`order.js` 的 `loadUserOrders()`；`order-detail.js` 的 `loadOrder()`。
+- **DOM target:** 側邊欄訂單徽章、我的訂單列表及訂單詳情。
+- **DOM change:** 各區重新讀取伺服器資料並 render。
+- **UI result:** 訂單狀態在目前頁面中同步更新。
+- **Possible side effect:** 可能觸發多個並行 GET 請求；不會替使用者導航到訂單頁。
+
+#### [Interaction] 團購進度同步
+
+- **Event:** 自訂 `group-buy-progress:updated`，可見頁面每 10 秒發出；付款成功時也立即發出。
+- **Listener:** `document`
+- **Function:** `home.js`／`catalog.js` 重新載入公開團購；`product.js` 更新開啟中的商品；`order.js`／`order-detail.js` 重新載入訂單；`seller.js` 重新載入團購與賣家訂單。
+- **DOM target:** 商品列表、商品詳情、訂單卡片／時間軸、賣家團購與訂單表格。
+- **DOM change:** 各 listener 取得最新資料並更新進度、狀態、庫存或可出貨資訊。
+- **UI result:** 多頁面可反映付款造成的成團或庫存變化。
+- **Possible side effect:** 多個 listener 會各自呼叫 API；隱藏分頁的進度 timer 不發事件。
+
+#### [Interaction] 瀏覽器視窗重新取得焦點
+
+- **Event:** `focus`
+- **Listener:** `window`
+- **Function:** `aside.js` 的 `updateCount()`；`order.js` 的 `loadUserOrders()`；`order-detail.js` 的 `loadOrder()`。
+- **DOM target:** 訂單數徽章、訂單列表或訂單詳情。
+- **DOM change:** 重新載入伺服器資料並重繪。
+- **UI result:** 使用者回到分頁時可看到其他分頁期間造成的訂單更新。
+- **Possible side effect:** 會產生資料讀取 API 請求；不會修改其他分頁 DOM。
+
+#### [Interaction] 另一分頁更新 localStorage
+
+- **Event:** 瀏覽器 `storage`
+- **Listener:** `window`
+- **Function:** `cart.js` 的 `renderCartBadge()`；`aside.js` 的 `updateCount()`。
+- **DOM target:** 本分頁購物車徽章或訂單數徽章。
+- **DOM change:** 依更新後的 localStorage／伺服器訂單狀態更新數字。
+- **UI result:** 同來源的其他分頁可同步顯示數量。
+- **Possible side effect:** 同一分頁寫 localStorage 不會觸發自己的 `storage` event，因此購物車操作另發 `cart:updated`。
+
+#### [Interaction] 商品進度定時刷新與截止倒數
+
+- **Event:** `progress.js` 每 10 秒 timer；`product.js` 每 60 秒 timer；兩者都不是 DOM event listener。
+- **Listener:** 無；由 `window.setInterval()` 直接執行 callback。
+- **Function:** 進度 timer 在可見時發出 `group-buy-progress:updated`；商品詳情開啟時呼叫 `formatDeadline()`。
+- **DOM target:** 商品詳情截止時間、狀態徽章、規格按鈕；其他進度 DOM 由自訂事件的 listeners 更新。
+- **DOM change:** 更新剩餘時間；截止後將商品標示已截止並停用規格；可見頁面的其他模組重新載入資料。
+- **UI result:** 開啟中的商品詳情及商品狀態定期更新。
+- **Possible side effect:** 進度事件會觸發多個資料讀取；截止倒數只改前端 UI，不會改伺服器資料。
+
 ### 6. Error handling
 
 - API 回應解析與錯誤訊息：`auth.js` 的 `readResponse()`、`orders.js` 的 `readOrderResponse()`、`seller.js` 的 `readSellerResponse()`。

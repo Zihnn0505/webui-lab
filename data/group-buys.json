@@ -113,5 +113,45 @@
     "createdAt": "2026-11-14T04:47:28.649Z",
     "paidQuantity": 0,
     "reservedQuantity": 0
+  },
+  {
+    "id": "c984aa0b-134c-4c44-9acc-efebf9c03ae4",
+    "groupNumber": "GB-20261125-A38DF6CF",
+    "title": "統一麥香300ml 24入",
+    "category": "食品飲料",
+    "description": "",
+    "images": [
+      "api/group-buys/images/55169b22-4d32-487d-8136-72c2fad59184-7486eeab-9afb-426d-80a2-a58989f88e1d.png",
+      "api/group-buys/images/55169b22-4d32-487d-8136-72c2fad59184-b9c3df99-0677-4d09-bea6-5aa69a00b172.png",
+      "api/group-buys/images/55169b22-4d32-487d-8136-72c2fad59184-17ef336d-3154-47fc-9500-5dc6a3a8f353.png"
+    ],
+    "variants": [
+      {
+        "name": "奶茶",
+        "price": 199,
+        "stock": 100
+      },
+      {
+        "name": "紅茶",
+        "price": 199,
+        "stock": 100
+      },
+      {
+        "name": "綠茶",
+        "price": 199,
+        "stock": 100
+      }
+    ],
+    "inventory": 300,
+    "minimumQuantity": 1,
+    "deadline": "2026-12-25T04:00:00.000Z",
+    "estimatedShipDate": null,
+    "limitPerBuyer": null,
+    "shippingFee": null,
+    "shippingMethod": null,
+    "sellerId": "55169b22-4d32-487d-8136-72c2fad59184",
+    "createdAt": "2026-11-25T05:57:06.458Z",
+    "paidQuantity": 1,
+    "reservedQuantity": 0
   }
 ]

@@ -1,5 +1,42 @@
 [
   {
+    "id": "D-MWVPQFCW-05B186BE",
+    "buyerId": "55169b22-4d32-487d-8136-72c2fad59184",
+    "buyerName": "Czh",
+    "createdAt": "2026-11-25T05:58:39.680Z",
+    "paymentMethod": "信用卡（示範）",
+    "recipient": {
+      "buyerName": "Czh",
+      "name": "陳子涵",
+      "email": "chenzihan0505@gmail.com",
+      "phone": "0976360505",
+      "method": "7-ELEVEN 店到店",
+      "address": "守福門市"
+    },
+    "items": [
+      {
+        "groupBuyId": "c984aa0b-134c-4c44-9acc-efebf9c03ae4",
+        "sellerId": "55169b22-4d32-487d-8136-72c2fad59184",
+        "name": "統一麥香300ml 24入",
+        "spec": "奶茶",
+        "quantity": 1,
+        "price": 199,
+        "tone": "",
+        "groupBuy": {
+          "id": "c984aa0b-134c-4c44-9acc-efebf9c03ae4",
+          "paid": 1,
+          "minimum": 1,
+          "deadline": "2026-12-25T04:00:00.000Z"
+        },
+        "shippedAt": "2026-11-25T06:05:52.224Z"
+      }
+    ],
+    "completedAt": "",
+    "total": 199,
+    "groupReachedAt": "2026-11-25T05:58:39.680Z",
+    "preparingAt": "2026-11-25T05:58:39.680Z"
+  },
+  {
     "id": "D-MWFWVXME-2C3FE01F",
     "buyerId": "55169b22-4d32-487d-8136-72c2fad59184",
     "buyerName": "Czh",

@@ -2040,6 +2040,14 @@ ul { margin: 0; padding: 0; list-style: none; }
   border-top: 1px solid var(--c-line);
 }
 
+.seller-table--orders th,
+.seller-table--orders td {
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.seller-table--orders td { white-space: nowrap; }
+
 .seller-sr {
   position: absolute;
   width: 1px;
@@ -2208,6 +2216,47 @@ ul { margin: 0; padding: 0; list-style: none; }
 
   .group-form__grid > .group-form__field--description {
     grid-column: auto;
+  }
+}
+
+@container seller-table (max-width: 1000px) {
+  .seller-table--orders { min-width: 0; }
+
+  .seller-table--orders,
+  .seller-table--orders tbody,
+  .seller-table--orders tr,
+  .seller-table--orders td { display: block; }
+
+  .seller-table--orders thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .seller-table--orders tr {
+    padding: 14px 16px;
+    border-top: 1px solid var(--c-line);
+  }
+  .seller-table--orders tbody tr:first-child { border-top: 0; }
+
+  .seller-table--orders td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .seller-table--orders td[data-label]::before {
+    content: attr(data-label);
+    flex: none;
+    font-size: 0.8125rem;
+    color: var(--c-muted);
   }
 }
 

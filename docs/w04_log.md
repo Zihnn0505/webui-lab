@@ -1,22 +1,21 @@
-# W04 Learning Log
+# W04 學習紀錄
 
-## 1. Project Brief Presentation
+## 1. 本週工作與討論
 
-### 1.1 Problem Statement
-In the project brief presentation, the main concern was whether the website had a realistic user group and whether the project scope could be completed within the semester.
+### 1.1 專案簡報與範圍確認
+在專案簡報中，主要討論網站是否有明確的目標使用者，以及專案範圍能否在一學期內完成。
 
-### 1.2 Discussion and Resolution
-During discussions with AI and the professor, two key issues were identified:
+與 AI 及教授討論後，確認了兩項需要處理的問題：
 
-#### Problem 1: Who will use my website?
-Because the project is a demonstration platform, there is no immediate real user base. As a result, the website does not yet have a real operational environment. To address this, I decided to design a feedback mechanism for the demo version so that the project can still be evaluated and improved based on user feedback.
+#### 問題一：誰會使用這個網站？
+由於本專案是展示平台，目前沒有實際的使用者群，也尚未進入正式營運環境。因此，我決定為展示版本設計回饋機制，讓專案仍能依據使用者意見進行評估與改善。
 
-#### Problem 2: Completing all functions within 12 weeks
-The professor and AI both pointed out that the project could not realistically include every desired function within the time limit. To manage scope effectively, I decided to abandon payment gateway integration and simplify the data storage approach by using JSON files instead of a full database system.
+#### 問題二：如何在 12 週內完成所需功能？
+教授與 AI 都指出，在有限時間內實作所有預期功能並不實際。為了控制專案範圍，我決定不串接支付閘道，並以 JSON 檔案簡化資料儲存方式，而不採用完整的資料庫系統。
 
-## 2. Work Completed This Week
-- Completed the homepage HTML structure and CSS styling.
-- Separated the sidebar into an independent file and loaded it dynamically using JavaScript.
+### 1.2 本週完成事項
+- 完成首頁的 HTML 結構與 CSS 樣式。
+- 將 Sidebar 拆分為獨立檔案，並使用 JavaScript 動態載入。
 
-## 3. Reflection
-This week’s discussion helped clarify the project’s realistic scope and practical constraints. I learned that a project should not only focus on adding more functions, but also prioritize feasibility, time management, and user value. By reducing complexity in payment integration and storage design, the project became more achievable while still maintaining a clear demonstration objective.
+## 2. 學習心得
+本週的討論協助我釐清專案的實際範圍與限制。我了解到，專案不應只追求增加功能，也需要考量可行性、時間管理與使用者價值。簡化支付整合與資料儲存設計後，專案更容易如期完成，同時仍保有明確的展示目標。
