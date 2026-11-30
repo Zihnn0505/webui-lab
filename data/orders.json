@@ -1,5 +1,42 @@
 [
   {
+    "id": "D-MX1BB0H0-89EC2DC0",
+    "buyerId": "55169b22-4d32-487d-8136-72c2fad59184",
+    "buyerName": "Czh",
+    "createdAt": "2026-11-29T04:01:22.980Z",
+    "paymentMethod": "信用卡（示範）",
+    "recipient": {
+      "buyerName": "Czh",
+      "name": "Czh",
+      "email": "chenzihan0505@gmail.com",
+      "phone": "0976360505",
+      "method": "7-ELEVEN 店到店",
+      "address": "守福門市"
+    },
+    "items": [
+      {
+        "groupBuyId": "55e92e4c-2a61-4945-aec4-a0ec3a6c8f91",
+        "sellerId": "55169b22-4d32-487d-8136-72c2fad59184",
+        "name": "MUJI 軟質聚乙烯收納盒 大",
+        "spec": "Size: 大",
+        "quantity": 10,
+        "price": 2790,
+        "tone": "",
+        "groupBuy": {
+          "id": "55e92e4c-2a61-4945-aec4-a0ec3a6c8f91",
+          "paid": 10,
+          "minimum": 10,
+          "deadline": "2026-12-25T04:00:00.000Z"
+        },
+        "shippedAt": ""
+      }
+    ],
+    "completedAt": "",
+    "total": 2790,
+    "groupReachedAt": "2026-11-29T04:01:22.980Z",
+    "preparingAt": "2026-11-29T04:01:22.980Z"
+  },
+  {
     "id": "D-MWVPQFCW-05B186BE",
     "buyerId": "55169b22-4d32-487d-8136-72c2fad59184",
     "buyerName": "Czh",
@@ -31,7 +68,7 @@
         "shippedAt": "2026-11-25T06:05:52.224Z"
       }
     ],
-    "completedAt": "",
+    "completedAt": "2026-11-29T03:47:27.192Z",
     "total": 199,
     "groupReachedAt": "2026-11-25T05:58:39.680Z",
     "preparingAt": "2026-11-25T05:58:39.680Z"

@@ -118,13 +118,8 @@ function renderOrderCard(order) {
     const foot = createElement("footer", "order-card__foot");
     foot.append(createElement("p", "order-card__total", `總計 $${Number(order.total).toLocaleString("zh-TW")}`));
     const actions = createElement("div", "order-actions");
-    const primaryLabels = {
-        waiting: "查看團購",
-        shipped: "確認收貨",
-        done: "填寫評價"
-    };
-    if (primaryLabels[order.status]) {
-        const primary = createElement("a", "order-action order-action--primary", primaryLabels[order.status]);
+    if (orderNeedsAction(order)) {
+        const primary = createElement("a", "order-action order-action--primary", "確認收貨");
         primary.href = detailUrl(order);
         actions.append(primary);
     }

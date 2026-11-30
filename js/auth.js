@@ -17,6 +17,7 @@ const logoutButton = document.querySelector("#logout-button");
 const authStatus = document.querySelector("#auth-status");
 
 let isRegisterMode = false;
+let authStateVersion = 0;
 window.authState = { ready: false, user: null };
 
 function showAuthMessage(message) {
@@ -30,6 +31,7 @@ function showAuthMessage(message) {
 
 function renderUser(user) {
     const isSignedIn = Boolean(user);
+    authStateVersion += 1;
     window.authState = { ready: true, user };
 
     if (userName) {
@@ -100,8 +102,13 @@ async function submitCredentials(event) {
 }
 
 async function loadCurrentUser() {
+    const requestVersion = authStateVersion;
+
     try {
         const result = await readResponse(await fetch("api/auth/me", { cache: "no-store" }));
+        if (requestVersion !== authStateVersion) {
+            return;
+        }
         renderUser(result.user);
 
         const url = new URL(window.location.href);
@@ -113,6 +120,10 @@ async function loadCurrentUser() {
             window.history.replaceState({}, "", url);
         }
     } catch (error) {
+        if (requestVersion !== authStateVersion) {
+            return;
+        }
+        authStateVersion += 1;
         window.authState = { ready: true, user: null, error: error.message };
         showAuthMessage(error.message);
         document.dispatchEvent(new CustomEvent("auth:load-failed", { detail: { error: error.message } }));

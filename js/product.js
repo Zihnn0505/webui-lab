@@ -930,6 +930,11 @@ document.addEventListener("auth:user-changed", event => {
     }, 0);
 });
 
+if (window.authState?.ready) {
+    currentUser = window.authState.user;
+    authStateReady = true;
+}
+
 document.addEventListener("auth:load-failed", event => {
     authStateReady = true;
     if (pendingAction) {
