@@ -1,3 +1,63 @@
+# 期末專案報告架構與程式流程參考
+
+> 本文件分成兩部分：前半是依課程文件整理的報告準備架構，後半保留並細化 `[Interaction]`、JavaScript Functions 與 API 的實際程式參考。
+>
+> `web.md` 與 `web_AI_rules.md` 沒有指定固定簡報頁數或逐頁標題；以下架構是依課程要求的 Project Demo、整合與安全檢查，以及評分面向整理出的建議順序。請以老師課堂或 PPT 的最新要求為準。
+
+## 報告／簡報建議架構
+
+| 順序 | 報告段落 | 建議內容 | 可展示證據 |
+|---|---|---|---|
+| 1 | 專案介紹 | 專案名稱、要解決的問題、目標使用者、展示目標 | 首頁與一句話問題描述 |
+| 2 | 需求與 MVP | 買家／賣家角色、Must Have、範圍取捨；說明未做真實金流 | 功能清單、角色表與目前網站 |
+| 3 | 系統架構 | Browser、HTML/CSS/JS、Express API、Session、JSON 檔案的關係 | 架構圖與資料流 |
+| 4 | 介面與 RWD | 主要頁面、導覽、商品列表、商品詳情與手機版取捨 | 桌面與窄螢幕畫面 |
+| 5 | 核心功能 Demo | 依買家流程展示瀏覽、選規格、購物車、示範付款、訂單；再展示賣家管理 | 實際操作網站 |
+| 6 | 核心 `[Interaction]` | 選一條代表流程，逐步說明 Event、Function、API、資料、DOM、錯誤處理 | 互動流程圖、Network／DOM 證據 |
+| 7 | 驗證與除錯 | 成功與失敗情境、錯誤根因、如何定位、修正後結果 | DevTools、錯誤提示、commit |
+| 8 | 資安與隱私 | Authentication／Authorization、Session Cookie、密碼雜湊、輸入驗證、XSS、Secrets、部署限制 | 程式設定與安全檢查結果 |
+| 9 | Git 與 AI 協作 | 如何拆小步驟、檢查 AI diff、測試、commit；說明採用／修改／拒絕的建議 | Git history、AI 紀錄、實際修改 |
+| 10 | 限制、改進與總結 | Demo 限制、未完成項目、優先改善方向、個人學習收穫 | Known limitations 與下一步 |
+
+### 評分面向對照
+
+課程規則列出九項評量面向；報告中應讓每項都有可說明的實例，而非只列出技術名稱。
+
+| 評分面向 | 報告中應能回答 | 建議證據 |
+|---|---|---|
+| Correctness | 核心流程是否成功？失敗時如何呈現？ | 可重現 Demo、成功／失敗結果 |
+| HTML／CSS／JS 基礎 | 頁面結構、RWD、事件與 DOM 如何運作？ | 語意標籤、CSS 版面、代表性 JS 函式 |
+| Web concepts | Browser、HTTP、API、JSON、Cookie／Session 如何合作？ | Request／Response 與登入流程圖 |
+| Code readability | 程式如何分檔、命名及重用？ | repository 結構與一個關鍵模組 |
+| Git discipline | 如何以小步驟保存進度？ | 有意義的 commit history |
+| Debugging evidence | 實際遇到什麼問題？如何定位根因？ | symptom → root cause → fix → retest |
+| Security awareness | 如何保護登入、權限、輸入與密鑰？ | 後端檢查、Cookie 設定、`.gitignore` |
+| AI literacy | 如何檢查 AI 建議是否正確？ | Prompt、diff 檢查、測試與採用理由 |
+| Technical explanation | 能否用自己的話解釋核心程式？ | 現場抽講一個函式或一條互動流程 |
+
+### 建議 Demo 順序
+
+1. 以買家帳號瀏覽團購、搜尋商品並開啟詳情。
+2. 選擇規格及數量，加入購物車並填寫收件資訊。
+3. 完成「示範付款」，說明不會真的扣款，並查看新訂單。
+4. 確認買家與賣家的訂單狀態如何變化；以有權限的賣家帳號展示管理功能。
+5. 展示一個失敗情境，例如未登入、無權限或不合法輸入，說明 UI 提示與後端驗證。
+6. 最後說明 Session／Cookie、資料儲存及展示版限制。
+
+> Demo 前請使用課程允許的測試帳號與資料。不要展示真實密碼、Session ID、OAuth Secret 或其他個資。
+
+### 報告準備清單
+
+- [ ] 每位報告者能說明自己負責或熟悉的程式碼。
+- [ ] Demo 帳號、瀏覽器與伺服器可正常登入及操作。
+- [ ] 核心功能至少走過一次完整流程。
+- [ ] 準備一個錯誤情境，並能解釋根因與修正方式。
+- [ ] 準備一條 `[Interaction]` 詳細流程，能從 Event 追到 API、資料與 DOM。
+- [ ] 確認 GitHub 沒有 `.env`、密碼、Token、私鑰或真實個資。
+- [ ] 清楚說明尚未完成的功能與展示版限制，不把未實作功能描述成已完成。
+
+---
+
 # 專案執行流程與 JavaScript Functions 分類
 
 ## 由啟動到頁面互動的 top-down 流程
@@ -141,10 +201,71 @@ Event（事件）是瀏覽器或程式用來通知「某件事發生了」的訊
 - **Event**：瀏覽器原生事件或程式發出的自訂事件。
 - **Listener**：綁定事件的 DOM element；若沒有 JavaScript listener，會註明由 HTML 預設導覽或表單行為處理。
 - **Function**：實際執行的 handler 與後續函式。
+- **Precondition**：操作成立的前提，例如已登入、已載入資料、購物車不為空或具有賣家權限。
+- **Input / state**：使用者輸入值，以及流程開始前重要的頁面／資料狀態。
 - **DOM target**：使用者操作的元素及程式會更新的元素。
 - **DOM change**：屬性、文字、節點、顯示狀態或導覽位置如何變化。
 - **UI result**：使用者實際看到的結果。
-- **Possible side effect**：API、localStorage、跨模組事件或其他既有功能連動。
+- **API / data flow**：若有網路請求，記錄 HTTP method、endpoint、主要 request／response，以及資料保存位置；純 UI 互動寫「無」。
+- **Validation / permission**：前端檢查與後端驗證分開描述；需要登入或角色權限時說明在哪一端檢查。
+- **Failure / edge case**：列出至少一個失敗情境，以及錯誤訊息、按鈕狀態或資料如何恢復。
+- **Possible side effect**：API、localStorage、Cookie／Session、跨模組事件或其他既有功能連動。
+- **Security / privacy**：此流程涉及的身分、權限、個資或不可信輸入；若無特別風險，說明原因。
+- **Verification evidence**：能重現結果的步驟與證據，例如 DevTools Network、Console、DOM、畫面截圖或測試結果。未實際驗證時標示「待驗證」，不推測為通過。
+
+#### 報告用的 Interaction 詳細說明方式
+
+平常文件可沿用上方精簡欄位；口頭報告或書面分析核心功能時，建議額外補齊「前置狀態、資料流、失敗處理、資安責任與驗證證據」。不必每個小按鈕都做同樣長度的逐字稿，優先選一條具有代表性的端到端流程。
+
+可複製下列模板，並以程式實際行為填寫：
+
+```markdown
+#### [Interaction] <使用者可理解的操作名稱>
+
+- **目的：** 這個操作解決什麼需求？
+- **Precondition：** 登入、權限、資料載入或其他前置條件。
+- **Event / Listener：** 由何種事件觸發、綁在哪個 DOM element。
+- **Input / state：** 使用者輸入與開始時的重要狀態。
+- **Function sequence：** `handler()` → `helper()` → `API/helper()`。
+- **Validation / permission：** 前端檢查什麼；後端重新檢查什麼。
+- **API / data flow：** method、endpoint、重要 request／response、資料存放位置。
+- **DOM target / change：** 哪些節點或屬性改變。
+- **UI result：** 成功時使用者看到什麼。
+- **Failure / edge case：** 失敗時如何提示、恢復或保留輸入。
+- **Side effect：** Cookie／Session、localStorage、自訂事件或其他模組更新。
+- **Security / privacy：** 身分授權、輸入處理與個資考量。
+- **Verification evidence：** 可重現步驟與觀察到的結果；未執行的項目標「待驗證」。
+```
+
+#### 報告示範：確認示範付款並建立訂單
+
+此例用來示範如何將既有 `[Interaction]` 擴寫成完整資料流；請 Demo 前重新操作並記錄當次實際結果。
+
+- **目的：** 將購物車與收件資料送到伺服器，建立一筆展示用訂單；不會進行真實金流扣款。
+- **Precondition：** 使用者已登入、購物車有品項、收件資料已完成，且商品仍可購買。
+- **Event / Listener：** 點擊 `.checkout-payment__confirm`，由 `product.js` 的 click handler 執行。
+- **Input / state：** 目前使用者、購物車品項／數量、收件資料與配送方式。
+- **Function sequence：** `confirmDemoPayment()` → `orders.js` 的 `createPaidOrder()` → `POST /api/orders`。
+- **Validation / permission：** 前端檢查結帳資料；後端依 Session 確認使用者，並驗證訂單品項、數量與可購買資料。前端檢查不能取代後端檢查。
+- **API / data flow：** 成功後由伺服器建立訂單並更新團購資料；訂單及團購資料寫入伺服器 JSON store。
+- **DOM target / change：** 確認按鈕、購物車、結帳成功區與錯誤區；處理中停用按鈕，成功清空該使用者購物車並顯示訂單資訊。
+- **UI result：** 成功顯示示範付款成功及訂單連結；失敗顯示錯誤。
+- **Failure / edge case：** API 失敗時購物車應保留，讓使用者可以重試；需另外測試商品庫存或成團狀態已變更的情境。
+- **Side effect：** 成功後發出 `cart:updated`、`group-buy-progress:updated` 與 `orders:updated`，同步購物車數量、商品進度及訂單畫面。
+- **Security / privacy：** 伺服器以 Session 辨識使用者，不能信任前端送來的價格、使用者身分或權限；不要在報告截圖中曝光 Session Cookie 或真實收件資料。
+- **Verification evidence：** Demo 時可觀察 Network 的 `POST /api/orders`、回應狀態、訂單畫面與購物車清空結果；尚未實測的失敗情境需標「待驗證」。
+
+報告時可以用一句話先總結流程，再往下追：
+
+```text
+使用者點擊確認
+→ 前端送出訂單資料
+→ 後端以 Session 辨識買家並再次驗證資料
+→ 儲存訂單與更新團購
+→ 前端顯示結果並通知相關模組刷新
+```
+
+若被問到程式碼細節，應能指出對應的 HTML control、handler、API route 與資料儲存位置；不要只背流程圖。
 
 ### 登入、註冊與帳號
 

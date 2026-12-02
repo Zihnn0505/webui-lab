@@ -1,27 +1,33 @@
 # W05 AI 協作紀錄
 
-## 本週使用 AI 做了什麼
-- 請 AI解釋 DOM、事件監聽與UI更新。
-- 請 AI將互動拆成啟動、資料載入、render、UI state與event binding。
-- 協助完成商品、訂單與賣家頁面的互動邏輯。
+> 以下問答依 W05 週誌與 `web_presentation.md` 整理；當時完整聊天逐字稿未保存。
 
-## 重要 Prompt
-```text
-請不要一次寫完整頁面。
-請拆解Event、Function、DOM update與UI state。
-並給我逐步測試方法。
-```
+## 本週使用 AI 協助的主題
 
-## AI 建議與我的處理
-- **採用：** `Event → Function → DOM`作為互動基本模型。
-- **採用：** 使用 `querySelector()`、`textContent`、`classList`與事件監聽。
-- **驗證：** 使用 DevTools Elements確認畫面是否真的更新。
-- **修正：** 版面與Sidebar調整後重新檔查元素選取器與載入時機。
+- 了解 JavaScript DOM 與事件處理。
+- 整理商品、訂單及賣家頁面的互動流程。
+- 以小步驟測試事件是否真的更新畫面。
 
-## 除錯經驗
-畫面沒有更新時，依序檔查：
-1. 事件是否發生；
-2. function是否執行；
-3. selector是否選到正確元素；
-4. DOM是否真的修改；
-5. CSS是否遮蔽或覆蓋結果。
+## 問題與解答
+
+### Q1：什麼是 JavaScript DOM？
+
+**整理後的提問：**
+瀏覽器中的 DOM 是什麼？JavaScript 如何透過 DOM 改變頁面？
+
+**解答：**
+瀏覽器會把 HTML 文件建立成樹狀的物件結構，也就是 DOM。JavaScript 可以透過 `querySelector()` 等方法取得節點，再修改文字、屬性、class，或建立與移除元素，讓頁面能回應使用者操作。
+
+### Q2：一次互動中的 Event、Function 與 DOM 更新如何連接？
+
+**整理後的提問：**
+點擊商品或按鈕之後，如何追蹤事件是否觸發、函式是否執行，以及 DOM 是否真的改變？
+
+**解答：**
+常見流程是 `Event → Listener → Function → DOM Update`。除錯時可依序確認 listener 綁定的元素、事件是否發生、函式有沒有執行、選取器是否正確，以及更新後的 DOM 是否被 CSS 隱藏或覆蓋。
+
+## 我採用的做法與學到的事
+
+- 依功能將 JavaScript 拆分到不同模組，降低單一檔案的複雜度。
+- 使用 DevTools Elements 和 Console 驗證實際行為，不只閱讀程式碼推測結果。
+- 顯示動態文字時優先使用 `textContent`，不直接將不可信內容當 HTML 插入。

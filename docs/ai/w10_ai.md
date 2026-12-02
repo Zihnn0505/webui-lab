@@ -1,24 +1,36 @@
 # W10 AI 協作紀錄
 
-## 本週使用 AI 做了什麼
-- 比較 Cookie、LocalStorage與SessionStorage。
-- 設計 Cookie屬性、跨子網域風險與CSRF防護。
-- 診斷切換帳號後前端偶爾偵測不到登入狀態的問題。
+> 登入狀態問題的提問與修正來自 2026-11-29 的先前聊天；Cookie 與瀏覽器儲存問答依課程主題整理。
 
-## 重要 Prompt
-```text
-首頁登入後切換帳號會登出，再登入後購買或加入購物車偵測不到登入。
-請找前端同步問題，不要只修改伺服器。
-請說明Cookie、LocalStorage和SessionStorage各自的風險。
-```
+## 本週使用 AI 協助的主題
 
-## AI 建議與我的處理
-- **採用：** 診斷登入狀態由前端異步覆蓋而非伺服器Session本身。
-- **修正：** [auth.js](../js/auth.js)加入請求版本檔查，較早回傳不再覆蓋新登入狀態。
-- **修正：** 商品頁初始化時同步 `window.authState`。
-- **採用：** 收件預設資訊使用localStorage；Session憑證只由Cookie保存。
+- 分辨 Cookie、LocalStorage 與 SessionStorage 的用途。
+- 排查切換帳號後購買或加入購物車仍被判定為未登入的問題。
+- 檢查前端登入狀態與伺服器 Session 的同步。
 
-## 我學到的概念
-- Cookie可自動附帶HTTP request；LocalStorage不可。
-- HttpOnly不能阻止伺服器收到Cookie，只能降低JavaScript直接讀取。
-- 登出應讓伺服器Session失效，而不只是隱藏登入按鈕。
+## 問題與解答
+
+### Q1：為什麼切換帳號後，購物功能有時偵測不到登入狀態？
+
+**先前提問：**
+「登入狀態有時候會有小問題。首頁登入完再切到其他帳號之後會登出，再登入之後像點擊購買或是加入購物車會偵測不到登入狀態。找到問題後跟我講是哪個環節出了問題」
+
+**解答摘要：**
+問題在前端登入狀態同步，而不是已確認的伺服器 Session 流程。`auth.js` 啟動時會非同步查詢目前使用者；如果較早發出的查詢較晚回來，可能覆蓋新登入狀態。另外，商品頁若錯過登入狀態事件，可能繼續把使用者視為未登入。
+
+**修正與驗證：**
+加入過期請求防護，並讓商品頁初始化時讀取目前登入狀態。當時執行 JavaScript 語法檢查與 `git diff --check`。
+
+### Q2：Cookie、LocalStorage 與 SessionStorage 有什麼差異？
+
+**整理後的提問：**
+這三種瀏覽器儲存方式會不會自動隨 HTTP request 傳送？適合存放哪些資料？
+
+**解答：**
+符合條件的 Cookie 會由瀏覽器自動附加到 HTTP request；LocalStorage 與 SessionStorage 不會。LocalStorage 通常跨瀏覽器工作階段保留，SessionStorage 通常隨分頁工作階段使用。三者都不應存放密碼；也要考慮 XSS、CSRF 與裝置共用風險。
+
+## 我採用的做法與學到的事
+
+- 登入狀態由伺服器 Session 維持，前端再依 API 結果更新 UI。
+- 購物車與收件預設資料依使用者分開存入 LocalStorage；不把 Session 憑證或密鑰放在其中。
+- 除錯時同時檢查伺服器 Session、瀏覽器 Cookie、前端狀態與事件初始化順序。
