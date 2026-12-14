@@ -45,10 +45,11 @@ function renderCatalog() {
     }
 
     const keyword = searchInput?.value.trim().toLocaleLowerCase("zh-Hant-TW") ?? "";
+    const normalizedCategory = mapGroupBuyCategory(selectedCategory);
     const matchingProducts = groupBuys.filter(groupBuy => {
         const title = groupBuy.title?.toLocaleLowerCase("zh-Hant-TW") ?? "";
         const matchesCategory = selectedCategory === "all"
-            || mapGroupBuyCategory(groupBuy.category) === selectedCategory;
+            || mapGroupBuyCategory(groupBuy.category) === normalizedCategory;
         return matchesCategory && title.includes(keyword);
     });
 

@@ -109,7 +109,6 @@ checkoutDialog.innerHTML = `
                     取貨方式
                     <select name="pickupMethod" required>
                         <option value="711">7-ELEVEN 店到店</option>
-                        <option value="shopee">蝦皮店到店</option>
                         <option value="home">宅配到府</option>
                     </select>
                 </label>
@@ -400,7 +399,6 @@ function continueToDemoPayment(event) {
         const formData = new FormData(checkoutForm);
         const methodLabels = {
             "711": "7-ELEVEN 店到店",
-            shopee: "蝦皮店到店",
             home: "宅配到府"
         };
         const isHomeDelivery = formData.get("pickupMethod") === "home";

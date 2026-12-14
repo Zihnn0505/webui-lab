@@ -12,11 +12,12 @@ let loadError = "";
 
 function renderHomeCatalog() {
     const keyword = searchInput?.value.trim().toLocaleLowerCase("zh-Hant-TW") ?? "";
+    const normalizedCategory = mapGroupBuyCategory(selectedCategory);
     const latestGroupBuys = [...groupBuys]
         .sort((left, right) => new Date(right.createdAt) - new Date(left.createdAt))
         .filter(groupBuy => {
             const matchesCategory = selectedCategory === "all"
-                || mapGroupBuyCategory(groupBuy.category) === selectedCategory;
+                || mapGroupBuyCategory(groupBuy.category) === normalizedCategory;
             const matchesKeyword = (groupBuy.title || "").toLocaleLowerCase("zh-Hant-TW").includes(keyword);
             return matchesCategory && matchesKeyword;
         })

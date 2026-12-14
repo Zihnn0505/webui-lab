@@ -1,4 +1,4 @@
-const pickupMethods = new Set(["711", "shopee", "home"]);
+const pickupMethods = new Set(["711", "home"]);
 
 export function getRecipientDefaultsKey(userId) {
     return `webui-demo-recipient-default:${userId}`;

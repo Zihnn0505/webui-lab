@@ -336,7 +336,7 @@ export function registerApiRoutes(app, dependencies) {
         if (!/^\d{8,15}$/.test(requestedRecipient.phone)) {
             return res.status(400).json({ error: "聯絡電話需為 8 至 15 位數字。" });
         }
-        if (!["7-ELEVEN 店到店", "蝦皮店到店", "宅配到府"].includes(requestedRecipient.method)) {
+        if (!["7-ELEVEN 店到店", "宅配到府"].includes(requestedRecipient.method)) {
             return res.status(400).json({ error: "請選擇有效的取貨方式。" });
         }
 
