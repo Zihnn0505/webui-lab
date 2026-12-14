@@ -422,6 +422,7 @@ function getCreateGroupFormMarkup() {
                         <option>生活用品</option>
                         <option>服飾配件</option>
                         <option>3C家電</option>
+                        <option>美妝保養</option>
                         <option>其他</option>
                     </select>
                 </label>

@@ -1,0 +1,20 @@
+{
+  "id": "./index.html",
+  "name": "WebUI Lab 團購網站",
+  "short_name": "WebUI 團購",
+  "description": "瀏覽商品、加入團購，享受一起購買的優惠。",
+  "lang": "zh-Hant-TW",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "images/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

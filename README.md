@@ -21,6 +21,12 @@ Web Programming 課程實作專案，使用 Express 提供網站與登入 API。
 
 開啟 `http://localhost:7777`。Express 會在同一個埠號提供網站、登入 API、團購 API 與圖片；本機開發不需要另外啟動 Uvicorn。若 7777 已被舊的 Uvicorn 或其他程式占用，請先在啟動該程式的終端機按 `Ctrl+C`，再執行 `npm run dev`。正式啟動可使用 `npm start`。
 
+## PWA 與離線使用
+
+- 使用 HTTPS 或 localhost 開啟網站，即可安裝為 PWA；網站會提供 Web App Manifest 與 Service Worker。
+- Service Worker 會快取前端靜態檔案，離線瀏覽頁面時顯示離線提示；團購、登入與訂單資料不會快取，仍需連線至伺服器。
+- 若要讓其他裝置安裝，需將網站部署至 HTTPS 網址。
+
 ## 註冊與登入
 
 - 按頁面上方的「登入／註冊」，註冊時可使用任何有效的 Email 信箱、使用者名稱（2 到 30 個中英文、數字、底線、句點或連字號）與至少 8 個字元的密碼。登入時可在同一欄輸入 Email 或使用者名稱。

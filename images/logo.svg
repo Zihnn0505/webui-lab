@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="56" y1="40" x2="456" y2="472" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4F8CFF"/>
+      <stop offset="1" stop-color="#6654D9"/>
+    </linearGradient>
+    <linearGradient id="bag" x1="145" y1="184" x2="372" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EAF0FF"/>
+    </linearGradient>
+    <filter id="shadow" x="95" y="140" width="322" height="328" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+
+  <!-- App icon background -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg)"/>
+  <circle cx="390" cy="112" r="42" fill="#FFFFFF" fill-opacity=".10"/>
+  <circle cx="105" cy="388" r="58" fill="#FFFFFF" fill-opacity=".08"/>
+
+  <!-- Group members -->
+  <circle cx="174" cy="139" r="35" fill="#FFD68A"/>
+  <circle cx="256" cy="116" r="42" fill="#FFFFFF"/>
+  <circle cx="338" cy="139" r="35" fill="#FFD68A"/>
+  <path d="M126 204C126 176 148 158 174 158C200 158 222 176 222 204V222H126V204Z" fill="#DCE7FF"/>
+  <path d="M196 205C196 171 222 148 256 148C290 148 316 171 316 205V226H196V205Z" fill="#FFFFFF"/>
+  <path d="M290 204C290 176 312 158 338 158C364 158 386 176 386 204V222H290V204Z" fill="#DCE7FF"/>
+
+  <!-- Shopping bag shadow -->
+  <path d="M125 221H387L412 410C414 428 400 443 382 443H130C112 443 98 428 100 410L125 221Z" fill="#172B70" fill-opacity=".22" filter="url(#shadow)"/>
+
+  <!-- Shopping bag -->
+  <path d="M132 216H380L403 405C405 423 391 438 373 438H139C121 438 107 423 109 405L132 216Z" fill="url(#bag)"/>
+  <path d="M194 230V190C194 155 221 128 256 128C291 128 318 155 318 190V230" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/>
+  <path d="M194 230V190C194 155 221 128 256 128C291 128 318 155 318 190V230" stroke="#B9CAFF" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- Shared purchase mark -->
+  <circle cx="256" cy="322" r="67" fill="#4F78EE"/>
+  <path d="M225 322L246 343L289 299" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Small connection dots -->
+  <circle cx="153" cy="274" r="8" fill="#A9BCFF"/>
+  <circle cx="359" cy="274" r="8" fill="#A9BCFF"/>
+</svg>

@@ -249,7 +249,7 @@ async function validateGroupBuy(body, user) {
         invalid("商品名稱為必填，最多 100 個字元。");
     }
 
-    const categories = ["食品飲料", "生活用品", "服飾配件", "3C家電", "其他"];
+    const categories = ["食品飲料", "生活用品", "服飾配件", "3C家電", "美妝保養", "其他"];
     if (!categories.includes(body.category)) {
         invalid("請選擇有效的商品分類。");
     }

@@ -639,7 +639,10 @@ function renderProduct(product) {
     productMedia.replaceChildren();
     productThumbnails.replaceChildren();
     productMedia.style.removeProperty("--tone");
-    const images = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
+    const images = Array.isArray(product.images)
+        ? product.images.filter(image => typeof image === "string" && image.trim().length > 0)
+        : [];
+    productThumbnails.hidden = images.length === 0;
     if (images.length > 0) {
         const image = document.createElement("img");
         image.src = images[0];
@@ -657,21 +660,18 @@ function renderProduct(product) {
         placeholder.innerHTML = '<rect x="4" y="4.5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9.5" r="1.5" stroke="currentColor" stroke-width="2"/><path d="m5 17 5-5 3 3 2-2 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
         productMedia.append(placeholder);
     }
-    for (let index = 0; index < Math.max(3, images.length); index += 1) {
+    for (let index = 0; index < images.length; index += 1) {
         const thumbnail = document.createElement("button");
         thumbnail.type = "button";
         thumbnail.className = "product-detail__thumbnail";
-        thumbnail.setAttribute("aria-label", images[index] ? `查看第 ${index + 1} 張商品圖片` : "商品圖片預覽");
-        thumbnail.disabled = !images[index];
-        if (images[index]) {
-            const thumbnailImage = document.createElement("img");
-            thumbnailImage.src = images[index];
-            thumbnailImage.alt = "";
-            thumbnail.append(thumbnailImage);
-            thumbnail.setAttribute("aria-pressed", String(index === 0));
-            if (index === 0) {
-                thumbnail.classList.add("is-active");
-            }
+        thumbnail.setAttribute("aria-label", `查看第 ${index + 1} 張商品圖片`);
+        const thumbnailImage = document.createElement("img");
+        thumbnailImage.src = images[index];
+        thumbnailImage.alt = "";
+        thumbnail.append(thumbnailImage);
+        thumbnail.setAttribute("aria-pressed", String(index === 0));
+        if (index === 0) {
+            thumbnail.classList.add("is-active");
         }
         productThumbnails.append(thumbnail);
     }
