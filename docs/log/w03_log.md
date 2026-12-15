@@ -7,10 +7,10 @@
 
 ## 2. 本週完成
 
-- [x] 使用 [server.js](../server.js) 以 Express 提供 HTML、CSS、JavaScript 與 API。
-- [x] 使用 [package.json](../package.json) 的 `npm run dev`／`npm start` 啟動服務。
-- [x] 確認預設服務埠號為 `7777`。
-- [x] 本機開發時可透過 `http://localhost:7777` 查看網站。
+- [√] 使用 [server.js](../server.js) 以 Express 提供 HTML、CSS、JavaScript 與 API。
+- [√] 使用 [package.json](../package.json) 的 `npm run dev`／`npm start` 啟動服務。
+- [√] 確認預設服務埠號為 `7777`。
+- [√] 本機開發時可透過 `http://localhost:7777` 查看網站。
 - [ ] 補截圖或紀錄實際公開部署網址及驗證結果。
 
 ## 3. 問 AI 的三個重要問題
@@ -19,7 +19,7 @@
 - **Prompt：** 比較 Uvicorn、FastAPI、Node.js Express 的執行關係。
 - **AI 建議摘要：** Uvicorn 是 ASGI server，通常執行 Python FastAPI；Express 則是 Node.js Web Framework。
 - **我原本不知道什麼：** 終端機伺服器與網站應用程式是不同層次。
-- **驗證方法：** 檢查專案啟動指令與 `server.js`、[server.py](../server.py)。
+- **驗證方法：** 檢查專案啟動指令與 `server.js`、[server.py](../../python/server.py)。
 - **最後採用／修改／拒絕：** 使用 Node.js Express 作為目前可執行的主要服務；若使用 FastAPI，才需要啟動 Uvicorn。
 
 ### Q2：HTTP 與 HTTPS 有什麼差異？

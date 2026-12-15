@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request as UpstreamRequest, urlopen
 
@@ -9,7 +10,16 @@ from fastapi import Request, Response
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
+project_directory = Path(__file__).resolve().parent.parent
 node_api_url = os.getenv("NODE_API_URL", "http://127.0.0.1:3000").rstrip("/")
+
+
+@app.middleware("http")
+async def allow_site_scope_for_service_worker(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path == "/js/service-worker.js":
+        response.headers["Service-Worker-Allowed"] = "/"
+    return response
 
 
 def forward_node_api_request(method, url, body, headers):
@@ -78,8 +88,8 @@ async def proxy_group_buy_request(request: Request, path: str = ""):
         "團購服務暫時無法連線，請確認 Node.js API 伺服器正在執行。",
     )
 
-app.mount("/css", StaticFiles(directory="css"), name="css")
-app.mount("/js", StaticFiles(directory="js"), name="js")
+app.mount("/css", StaticFiles(directory=project_directory / "css"), name="css")
+app.mount("/js", StaticFiles(directory=project_directory / "js"), name="js")
 
 # 關鍵：html=True 讓它自動找 index.html
-app.mount("/", StaticFiles(directory="html", html=True), name="site")
+app.mount("/", StaticFiles(directory=project_directory / "html", html=True), name="site")

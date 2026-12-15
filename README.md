@@ -2,6 +2,17 @@
 
 Web Programming 課程實作專案，使用 Express 提供網站與登入 API。
 
+## 專案檔案分類
+
+- `html/`、`css/`、`js/`、`images/`：網站頁面與靜態資源。
+- `js/service-worker.js`：由 `/js/` 提供，伺服器允許它使用網站根目錄作為作用範圍。
+- `routes/`、`lib/`：Express API 路由與共用程式。
+- `data/`：網站 JSON 資料與使用者上傳圖片。
+- `config/config.json`：賣家 Email 白名單設定。
+- `python/server.py`：選用的 FastAPI 代理入口。
+- `docs/`：專案說明與學習紀錄。
+- `server.js`、`package.json`、`.env`：Node.js 啟動入口、npm 設定與本機環境變數，保留在根目錄。
+
 ## 本機執行（網站與 API 使用 7777）
 
 1. 安裝 Node.js 20 或更新版本。
@@ -37,7 +48,7 @@ Web Programming 課程實作專案，使用 Express 提供網站與登入 API。
 - 密碼使用 Node.js `scrypt` 雜湊後保存，不會以明文寫入 JSON。
 - 首次讀取時會建立 `data/users.json`，使用者資料儲存在網站靜態目錄之外。
 - 新帳號預設為 `buyer`，賣家狀態為 `none`。角色不接受註冊表單輸入。
-- 賣家中心只開放 `config.json` 的 `sellerAccess.allowedEmails` 名單。請填入已註冊帳號的 Email；修改後重新啟動伺服器。側邊欄會隱藏未授權入口，伺服器也會拒絕未授權的賣家頁面與團購管理 API 請求。
+- 賣家中心只開放 `config/config.json` 的 `sellerAccess.allowedEmails` 名單。請填入已註冊帳號的 Email；修改後重新啟動伺服器。側邊欄會隱藏未授權入口，伺服器也會拒絕未授權的賣家頁面與團購管理 API 請求。
 - 登入 Session 使用 HttpOnly、SameSite=Lax Cookie；登出會註銷 Session。
 - 側邊欄「設定」可修改顯示名稱（同步更新 `data/users.json` 的 `name`），並設定下單時帶入的收件人姓名、電話與配送方式；預設收件資訊只儲存在目前瀏覽器的 localStorage。
 - Demo 使用 Express 預設的記憶體 Session 儲存，重啟伺服器後使用者需要重新登入，但帳號仍保留在 JSON 檔。

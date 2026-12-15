@@ -7,11 +7,11 @@
 
 ## 2. 本週完成
 
-- [x] 實作一般帳號註冊與登入。
-- [x] 支援使用 Email 或使用者名稱登入。
-- [x] 前端透過 [js/auth.js](../js/auth.js) 呼叫登入／登出 API。
-- [x] 後端登入 API 位於 [routes/api.js](../routes/api.js) 與 [server.js](../server.js)。
-- [x] 使用 Express Session Cookie 維持登入狀態。
+- [√] 實作一般帳號註冊與登入。
+- [√] 支援使用 Email 或使用者名稱登入。
+- [√] 前端透過 [js/auth.js](../js/auth.js) 呼叫登入／登出 API。
+- [√] 後端登入 API 位於 [routes/api.js](../routes/api.js) 與 [server.js](../server.js)。
+- [√] 使用 Express Session Cookie 維持登入狀態。
 - [ ] 補完整的 Network、status code 與錯誤畫面驗證紀錄。
 
 ## 3. 問 AI 的三個重要問題

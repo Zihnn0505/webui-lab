@@ -7,12 +7,12 @@
 
 ## 2. 本週完成
 
-- [x] Express 啟動時要求至少 32 字元的 `SESSION_SECRET`。
-- [x] `.gitignore` 排除 `.env*`；保留不含密鑰的 [.env.example](../.env.example)。
-- [x] OAuth、Session 與資料庫／付款密鑰不應存在前端程式。
-- [x] 賣家功能由後端 allowlist 與 session 權限檔查。
-- [x] 前端目前使用同源 API；Production CORS 若跨域需另行設定。
-- [x] 記憶體 Session會在伺服器重啟後失效，正式部署需持久化存儲。
+- [√] Express 啟動時要求至少 32 字元的 `SESSION_SECRET`。
+- [√] `.gitignore` 排除 `.env*`；保留不含密鑰的 [.env.example](../.env.example)。
+- [√] OAuth、Session 與資料庫／付款密鑰不應存在前端程式。
+- [√] 賣家功能由後端 allowlist 與 session 權限檔查。
+- [√] 前端目前使用同源 API；Production CORS 若跨域需另行設定。
+- [√] 記憶體 Session會在伺服器重啟後失效，正式部署需持久化存儲。
 - [ ] 補正式 HTTPS 網址、CORS、Console、Network 與 GitHub掃描證據。
 
 ## 3. 問 AI 的三個重要問題
@@ -113,3 +113,32 @@
 - `.gitignore` 已排除 `.env*`。
 - [.env.example](../.env.example) 保留變數名稱與 localhost callback，不含真實密鑰。
 - 建議最終 commit：`W12: complete deployment security review`。
+
+## 10. 最終功能與資安驗證（2026-12-14）
+
+### 功能冒煙測試
+
+- [√] Express 伺服器啟動成功；首頁、商品頁與公開團購 API 可正常回應。
+- [√] `/api/auth/me` 未登入時回傳 `200` 與 `user: null`。
+- [√] 未登入呼叫訂單與賣家管理 API 會回傳 `401`。
+- [√] 前端與伺服器 JavaScript 通過 `node --check` 語法檢查。
+- [√] 瀏覽器首頁可載入並顯示團購商品。
+- [ ] 完整登入後下單流程尚未驗證成功：命令列冒煙測試的中文取貨方式欄位未通過 API 驗證，需再以瀏覽器操作確認。
+
+### 資安複查與修正
+
+- [√] 修正規格庫存只檢查單次數量、未累計已售量而可能超賣的問題。
+- [√] 下單時檢查買家對同一團購的累計購買數量，遵守 `limitPerBuyer`。
+- [√] 訂單寫入失敗時回復已更新的團購數量與買家／規格累計數。
+- [√] 規格鍵改用 JSON 編碼，並拒絕規格名稱中的控制字元，避免特殊字元造成鍵值錯配。
+- [√] 最終資安複查未發現上述修改仍有可利用問題。
+
+| # | Severity | File | Lines | Vulnerability | Confidence |
+|---|----------|------|-------|---------------|------------|
+| 1 | 🟡 MEDIUM | `routes/api.js` | 387, 432 | 規格庫存未累計已售數量，可能超賣；已加入累計庫存檢查並於下單更新已售量。 | 9/10 |
+| 2 | 🟡 MEDIUM | `routes/api.js` | 397-418 | 下單未執行 `limitPerBuyer`，可透過多筆訂單繞過限購；已加入買家累計數量檢查。 | 9/10 |
+| 3 | 🟠 HIGH | `routes/api.js`, `server.js` | 316-321, 268 | 規格名稱含控制字元可能造成分隔鍵錯配並繞過庫存檢查；已改用 JSON 編碼鍵並拒絕控制字元。 | 9/10 |
+
+### 驗證範圍說明
+
+本次完成的是瀏覽器首頁檢查、API 冒煙測試、語法檢查與針對修正內容的資安複查；沒有自動化測試套件，完整登入下單流程仍待人工確認，不代表已完成全面正式上線安全認證。

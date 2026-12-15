@@ -1,4 +1,4 @@
-const CACHE_NAME = "webui-lab-static-v2";
+const CACHE_NAME = "webui-lab-static-v3";
 const STATIC_ASSETS = [
     "offline.html",
     "css/style.css",

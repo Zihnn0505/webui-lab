@@ -7,10 +7,10 @@
 
 ## 2. 本週完成
 
-- [x] 完成首頁 HTML 結構與共用 CSS。
-- [x] 將 Sidebar 與 Topbar 整合進主要版面。
-- [x] 後續頁面沿用共同側邊欄與內容版面。
-- [x] CSS 分散於 [css/style.css](../css/style.css) 等頁面與元件樣式。
+- [√] 完成首頁 HTML 結構與共用 CSS。
+- [√] 將 Sidebar 與 Topbar 整合進主要版面。
+- [√] 後續頁面沿用共同側邊欄與內容版面。
+- [√] CSS 分散於 [css/style.css](../css/style.css) 等頁面與元件樣式。
 - [ ] 補手機、平板、桌機三種斷點截圖與測試紀錄。
 
 ## 3. 問 AI 的三個重要問題

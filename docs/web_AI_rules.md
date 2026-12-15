@@ -213,12 +213,12 @@ git commit -m "docs: add week 8 learning notes"
 我本週希望完成什麼？
 
 ## 2. 本週完成
-- [x] item1
+- [√] item1
 - [] item2
 - [] item3
 
 ## 3. 問 AI 的三個重要問題
-- [x] Q1 ...：學到 ...
+- [√] Q1 ...：學到 ...
 - [] item2
 - [] item3
 

@@ -314,10 +314,11 @@ export function registerApiRoutes(app, dependencies) {
         for (const item of requestedItems) {
             if (!item || typeof item.groupBuyId !== "string" || !item.groupBuyId
                 || typeof item.variantName !== "string" || item.variantName.length > 50
+                || /[\u0000-\u001F\u007F]/.test(item.variantName)
                 || !Number.isSafeInteger(item.quantity) || item.quantity < 1) {
                 return res.status(400).json({ error: "訂單商品或購買數量無效。" });
             }
-            const key = `${item.groupBuyId}\0${item.variantName}`;
+            const key = JSON.stringify([item.groupBuyId, item.variantName]);
             quantities.set(key, (quantities.get(key) || 0) + item.quantity);
         }
 
@@ -351,10 +352,26 @@ export function registerApiRoutes(app, dependencies) {
             return res.status(400).json({ error: "請選擇有效的付款方式。" });
         }
 
+        const existingOrders = await readOrders();
+        const existingVariantSold = new Map();
+        const existingBuyerQuantities = new Map();
+        for (const existingOrder of existingOrders) {
+            for (const item of existingOrder.items ?? []) {
+                if (typeof item.groupBuyId !== "string" || !Number.isSafeInteger(item.quantity) || item.quantity < 1) {
+                    continue;
+                }
+                const variantKey = JSON.stringify([item.groupBuyId, item.spec ?? ""]);
+                existingVariantSold.set(variantKey, (existingVariantSold.get(variantKey) ?? 0) + item.quantity);
+                if (existingOrder.buyerId === user.id) {
+                    existingBuyerQuantities.set(item.groupBuyId, (existingBuyerQuantities.get(item.groupBuyId) ?? 0) + item.quantity);
+                }
+            }
+        }
+
         const paidGroupBuys = await updateGroupBuys(groupBuys => {
             const updatesByGroup = new Map();
             for (const [key, quantity] of quantities) {
-                const [groupBuyId, variantName] = key.split("\0");
+                const [groupBuyId, variantName] = JSON.parse(key);
                 const groupBuy = groupBuys.find(item => item.id === groupBuyId);
                 if (!groupBuy) {
                     throw Object.assign(new Error("找不到訂單中的團購商品。"), { status: 404 });
@@ -363,7 +380,11 @@ export function registerApiRoutes(app, dependencies) {
                 if (!variant) {
                     throw Object.assign(new Error(`「${groupBuy.title}」的商品規格已不存在，請更新購物車後再試。`), { status: 409 });
                 }
-                if (quantity > variant.stock) {
+                const soldQuantity = Math.max(
+                    Number.isSafeInteger(variant.soldQuantity) ? variant.soldQuantity : 0,
+                    existingVariantSold.get(key) ?? 0
+                );
+                if (soldQuantity + quantity > variant.stock) {
                     throw Object.assign(new Error(`「${groupBuy.title}」的規格庫存不足。`), { status: 409 });
                 }
 
@@ -377,7 +398,38 @@ export function registerApiRoutes(app, dependencies) {
                 if (groupBuyStatus(groupBuy) === "ended" || remainingQuantity < quantity) {
                     throw Object.assign(new Error(`「${groupBuy.title}」剩餘名額不足或已截止，請更新購物車後再試。`), { status: 409 });
                 }
+                if (groupBuy.limitPerBuyer !== null && groupBuy.limitPerBuyer !== undefined) {
+                    const buyerQuantities = groupBuy.buyerQuantities && typeof groupBuy.buyerQuantities === "object"
+                        ? groupBuy.buyerQuantities
+                        : {};
+                    const previouslyBought = Math.max(
+                        Number.isSafeInteger(buyerQuantities[user.id]) ? buyerQuantities[user.id] : 0,
+                        existingBuyerQuantities.get(groupBuy.id) ?? 0
+                    );
+                    if (previouslyBought + quantity > groupBuy.limitPerBuyer) {
+                        throw Object.assign(new Error(`「${groupBuy.title}」已達每人限購數量。`), { status: 409 });
+                    }
+                }
                 groupBuy.paidQuantity += quantity;
+                if (!groupBuy.buyerQuantities || typeof groupBuy.buyerQuantities !== "object") {
+                    groupBuy.buyerQuantities = {};
+                }
+                const previousBuyerQuantity = Math.max(
+                    Number.isSafeInteger(groupBuy.buyerQuantities[user.id]) ? groupBuy.buyerQuantities[user.id] : 0,
+                    existingBuyerQuantities.get(groupBuy.id) ?? 0
+                );
+                groupBuy.buyerQuantities[user.id] = previousBuyerQuantity + quantity;
+            }
+
+            for (const [key, quantity] of quantities) {
+                const [groupBuyId, variantName] = JSON.parse(key);
+                const groupBuy = groupBuys.find(item => item.id === groupBuyId);
+                const variant = groupBuy.variants.find(item => item.name === variantName);
+                const soldQuantity = Math.max(
+                    Number.isSafeInteger(variant.soldQuantity) ? variant.soldQuantity : 0,
+                    existingVariantSold.get(key) ?? 0
+                );
+                variant.soldQuantity = soldQuantity + quantity;
             }
             return Array.from(updatesByGroup.values(), ({ groupBuy }) => groupBuyWithComputedFields(groupBuy));
         });
@@ -433,6 +485,23 @@ export function registerApiRoutes(app, dependencies) {
                     const groupBuy = groupBuys.find(item => item.id === groupBuyId);
                     if (groupBuy) {
                         groupBuy.paidQuantity = Math.max(0, groupBuy.paidQuantity - quantity);
+                        if (groupBuy.buyerQuantities && typeof groupBuy.buyerQuantities === "object") {
+                            groupBuy.buyerQuantities[user.id] = Math.max(
+                                0,
+                                (Number.isSafeInteger(groupBuy.buyerQuantities[user.id]) ? groupBuy.buyerQuantities[user.id] : 0) - quantity
+                            );
+                        }
+                    }
+                }
+                for (const [key, quantity] of quantities) {
+                    const [groupBuyId, variantName] = JSON.parse(key);
+                    const groupBuy = groupBuys.find(item => item.id === groupBuyId);
+                    const variant = groupBuy?.variants.find(item => item.name === variantName);
+                    if (variant) {
+                        variant.soldQuantity = Math.max(
+                            0,
+                            (Number.isSafeInteger(variant.soldQuantity) ? variant.soldQuantity : 0) - quantity
+                        );
                     }
                 }
             });

@@ -7,12 +7,12 @@
 
 ## 2. 本週完成
 
-- [x] Express Session 使用 `webui.sid` 保存登入狀態。
-- [x] Session Cookie 設定 `HttpOnly=true`、`SameSite=Lax`、最大存活時間一日。
-- [x] 正式環境可由 `NODE_ENV=production` 將 Cookie 設為 `Secure`。
-- [x] 登入資訊由 `/api/auth/me` 回傳，不把 Session ID 顯示在頁面。
-- [x] 設定頁的收件資訊存於瀏覽器 `localStorage`，並以使用者 ID 區分。
-- [x] 登出會呼叫伺服器銷毀 Session，而非只刪除畫面。
+- [√] Express Session 使用 `webui.sid` 保存登入狀態。
+- [√] Session Cookie 設定 `HttpOnly=true`、`SameSite=Lax`、最大存活時間一日。
+- [√] 正式環境可由 `NODE_ENV=production` 將 Cookie 設為 `Secure`。
+- [√] 登入資訊由 `/api/auth/me` 回傳，不把 Session ID 顯示在頁面。
+- [√] 設定頁的收件資訊存於瀏覽器 `localStorage`，並以使用者 ID 區分。
+- [√] 登出會呼叫伺服器銷毀 Session，而非只刪除畫面。
 - [ ] 補 Application／Network 中 Cookie 傳送與登出失效的截圖。
 
 ## 3. 問 AI 的三個重要問題

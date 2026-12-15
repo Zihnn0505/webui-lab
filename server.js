@@ -15,7 +15,7 @@ const dataDirectory = path.join(projectDirectory, "data");
 const usersFile = path.join(dataDirectory, "users.json");
 const groupBuysFile = path.join(dataDirectory, "group-buys.json");
 const ordersFile = path.join(dataDirectory, "orders.json");
-const configFile = path.join(projectDirectory, "config.json");
+const configFile = path.join(projectDirectory, "config", "config.json");
 const groupBuyImagesDirectory = path.join(dataDirectory, "group-buy-images");
 const sessionSecret = process.env.SESSION_SECRET ?? "";
 const sessionCookieSecure = process.env.NODE_ENV === "production";
@@ -85,13 +85,13 @@ function normalizeEmail(value) {
 async function loadSellerAccessConfig() {
     const config = JSON.parse(await fs.readFile(configFile, "utf8"));
     if (!config || typeof config !== "object" || !Array.isArray(config.sellerAccess?.allowedEmails)) {
-        throw new Error("config.json must define sellerAccess.allowedEmails as an array.");
+        throw new Error("config/config.json must define sellerAccess.allowedEmails as an array.");
     }
 
     return new Set(config.sellerAccess.allowedEmails.map(email => {
         const normalized = normalizeEmail(email);
         if (!normalized) {
-            throw new Error(`Invalid seller access email in config.json: ${email}`);
+            throw new Error(`Invalid seller access email in config/config.json: ${email}`);
         }
         return normalized.emailKey;
     }));
@@ -265,7 +265,7 @@ async function validateGroupBuy(body, user) {
         const name = typeof variant?.name === "string" ? variant.name.trim() : "";
         const price = parseNumber(variant?.price);
         const stock = parseNumber(variant?.stock);
-        if (!name || name.length > 50) {
+        if (!name || name.length > 50 || /[\u0000-\u001F\u007F]/.test(name)) {
             invalid("規格名稱為必填，最多 50 個字元。");
         }
         const nameKey = name.toLocaleLowerCase("zh-Hant-TW");
@@ -280,7 +280,7 @@ async function validateGroupBuy(body, user) {
         if (!Number.isSafeInteger(stock) || stock <= 0) {
             invalid("每種規格的庫存數量必須是正整數。");
         }
-        normalizedVariants.push({ name, price, stock });
+        normalizedVariants.push({ name, price, stock, soldQuantity: 0 });
     }
 
     const inventory = normalizedVariants.reduce((total, variant) => total + variant.stock, 0);
@@ -521,7 +521,13 @@ registerApiRoutes(app, {
 });
 
 app.use("/css", express.static(path.join(projectDirectory, "css")));
-app.use("/js", express.static(path.join(projectDirectory, "js")));
+app.use("/js", express.static(path.join(projectDirectory, "js"), {
+    setHeaders(response, filePath) {
+        if (path.basename(filePath) === "service-worker.js") {
+            response.setHeader("Service-Worker-Allowed", "/");
+        }
+    }
+}));
 app.use("/images", express.static(path.join(projectDirectory, "images")));
 app.use(express.static(path.join(projectDirectory, "html")));
 

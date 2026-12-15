@@ -66,7 +66,7 @@
 
 1. `node server.js` 載入環境變數，檢查 `SESSION_SECRET` 與 `PORT`。
 2. 建立 users、group-buys、orders 三個 JSON array store；各自有獨立的寫入佇列。
-3. 讀取並驗證 `config.json` 的賣家 Email 白名單。
+3. 讀取並驗證 `config/config.json` 的賣家 Email 白名單。
 4. 設定 JSON body parser 與 Session middleware。
 5. 註冊 `routes/api.js` 的 API 路由，再掛載 CSS、JS、圖片及 HTML 靜態檔案路徑。
 6. 設定 404 與統一錯誤處理，最後開始監聽指定 port。

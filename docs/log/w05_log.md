@@ -7,10 +7,10 @@
 
 ## 2. 本週完成
 
-- [x] 完成 `commodity.html`、`order.html` 與 `seller.html` 的 HTML／CSS。
-- [x] 調整 Sidebar 與 Topbar 的版面配置。
-- [x] 使用 JavaScript 為頁面綁定互動事件。
-- [x] 主要互動程式位於 [js](../js/)。
+- [√] 完成 `commodity.html`、`order.html` 與 `seller.html` 的 HTML／CSS。
+- [√] 調整 Sidebar 與 Topbar 的版面配置。
+- [√] 使用 JavaScript 為頁面綁定互動事件。
+- [√] 主要互動程式位於 [js](../js/)。
 - [ ] 補一條完整互動流程的 debugging 與螢幕驗證紀錄。
 
 ## 3. 問 AI 的三個重要問題
