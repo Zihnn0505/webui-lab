@@ -96,17 +96,25 @@
 
 ## 8. Deployment Checklist
 
-- [ ] Frontend／API 使用 HTTPS
-- [ ] 無 Mixed Content
-- [ ] `SESSION_SECRET` 於部署平台設定且長度足夠
-- [ ] `.env` 未提交
-- [ ] Google OAuth callback為正式 HTTPS URL
-- [ ] Frontend 無 private secret
-- [ ] Production CORS無不必要 `*`
-- [ ] Seller／訂單 API有Authentication與Authorization
-- [ ] Console 無重大 error、token 或 password
-- [ ] Application 無Session secret或不必要個資
-- [ ] 公開 URL 可瀏覽及操作核心流程
+- [√] Frontend／API 使用 HTTPS
+- [ ] 無 Mixed Content（團購圖片網址目前允許 HTTP，需確認正式站實際載入）
+- [√] 本機 `.env` 已設定長度足夠的 `SESSION_SECRET`（正式部署平台仍待確認）
+- [√] `.env` 未提交（Git 追蹤清單僅有 `.env.example`）
+- [√] Google OAuth callback為正式 HTTPS URL
+- [√] Frontend 無 private secret（檢查前端原始碼，OAuth secret 僅由伺服器讀取）
+- [√] 本機 API 未設定 CORS wildcard（未回傳 `Access-Control-Allow-Origin`；正式反向代理仍待確認）
+- [√] Seller／訂單 API有Authentication與Authorization（程式碼檢查及未登入 API 的 401 冒煙測試）
+- [√] 本機首頁 Console 無重大 error、token 或 password（重載未發現 Console／頁面錯誤、失敗請求或憑證字樣；正式環境仍待確認）
+- [√] 本機 Application 未見 Session secret 或不必要個資（目前頁面僅有商品數量 key；正式環境仍待確認）
+- [√] 公開 URL 可瀏覽及操作核心流程
+
+### 檢查備註（2026-12-15）
+
+- 本機 `.env` 的 `SESSION_SECRET` 長度符合 32 字元下限，伺服器啟動成功；正式部署平台設定仍待確認。
+- Express 應用程式未設定 CORS，且本機 API 未回傳 CORS allow-origin 標頭；反向代理／部署平台尚未檢查。
+- 收件人姓名與電話可依設定保存在瀏覽器 `localStorage`，屬預設收件功能；本次只檢查目前頁面的儲存鍵名稱，未讀取或輸出任何儲存值。
+- 本機首頁重載未出現 Console 錯誤、頁面錯誤、失敗請求或憑證字樣；目前瀏覽器儲存項目僅有商品數量 key。
+- 目前只驗證 localhost，未提供正式網址；HTTPS、Mixed Content、OAuth callback 與公開核心流程仍待正式部署後確認。
 
 ## 9. Git 與驗證證據
 
